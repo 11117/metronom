@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -15,6 +15,7 @@ const FILES = [
   './src/features/viewer/viewer.js', './src/features/viewer/strokes.js',
   './src/core/adapters.js', './src/import/adapters.js',
   './src/features/backup/panel.js', './src/features/backup/backup.js', './src/features/backup/validate.js',
+  './src/i18n.js', './src/i18n/strings.js',
   './src/audio/engine.js', './src/audio/mic.js', './src/audio/pitch.js', './src/audio/notes.js', './src/audio/stability.js',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png',
 ].map((p) => new URL(p, self.location).href);
