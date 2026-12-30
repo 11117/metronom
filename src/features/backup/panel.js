@@ -1,0 +1,34 @@
+import { el } from '../../ui/dom.js';
+import { exportBackup, restoreBackup } from './backup.js';
+import { importFiles } from '../../import/adapters.js';
+
+export function download(blob, name) {
+  const link = el('a', { href: URL.createObjectURL(blob), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+export function createBackupPanel(app) {
+  const status = el('p', { role: 'status' });
+  const run = async (task) => {
+    status.textContent = 'Dolgozom…';
+    try { status.textContent = await task(await app.dbReady); } catch (e) { status.textContent = `Nem sikerült: ${e.message}`; }
+  };
+  const picker = (label, props, task) => {
+    const input = el('input', { type: 'file', ...props });
+    input.onchange = () => { const files = [...input.files]; input.value = ''; if (files.length) run((r) => task(r, files)); };
+    return el('label', { className: 'field' }, el('span', { textContent: label }), input);
+  };
+  return el('div', { className: 'panel glass' },
+    el('button', { type: 'button', className: 'btn', textContent: 'Biztonsági mentés letöltése', onclick: () => run(async ({ db }) => {
+      download(await exportBackup(db), `zenesz-mentes-${new Date().toISOString().slice(0, 10)}.json`);
+      return 'A mentés elkészült.';
+    }) }),
+    picker('Mentés visszatöltése', { accept: '.json' }, async ({ db, ctx }, [file]) =>
+      `${await restoreBackup(db, ctx, file)} elem került be vagy frissült. A beállítások az oldal újratöltése után érvényesek.`),
+    picker('Kották importálása (ChordPro, PDF, terv JSON)', { multiple: true, accept: '.cho,.crd,.chopro,.chordpro,.pro,.txt,.json,.pdf' }, async ({ db, ctx }, files) => {
+      const r = await importFiles(db, ctx, files);
+      return [`${r.songs.length} dal importálva${r.songs.length ? `, set list: ${r.setLists[0].name}` : ''}.`, ...r.warnings].join(' ');
+    }),
+    status);
+}
