@@ -1,0 +1,79 @@
+import { t, lang } from '../i18n.js';
+import { ImportAdapter } from '../core/adapters.js';
+import { createRecord } from '../db/schema.js';
+import { parseChordPro } from '../features/charts/chordpro.js';
+import { METERS } from '../audio/meter.js';
+
+const empty = () => ({ songs: [], chartVersions: [], setLists: [], setListItems: [], blobs: [], warnings: [] });
+const baseName = (file) => file.name.replace(/\.[^.]+$/, '');
+
+function addSong(result, ctx, { title, bpm, meter, format, content = '', blobId = null }) {
+  const song = createRecord({ title: String(title).slice(0, 100),
+    bpm: Math.min(300, Math.max(30, Math.round(Number(bpm)) || 100)), meter: Object.hasOwn(METERS, meter) ? meter : '4/4' }, ctx);
+  result.songs.push(song);
+  result.chartVersions.push(createRecord({ songId: song.id, format, label: t('Importált'), content, blobId }, ctx));
+}
+
+class Base extends ImportAdapter {
+  constructor(ctx, pattern) { super(); this.ctx = ctx; this.pattern = pattern; }
+  canHandle(file) { return this.pattern.test(file.name); }
+}
+class ChordProImporter extends Base {
+  async parse(file) {
+    const result = empty();
+    const content = await file.text();
+    const meta = Object.fromEntries(parseChordPro(content).filter((r) => r.type === 'directive').map((r) => [r.name, r.value]));
+    addSong(result, this.ctx, { title: meta.title ?? meta.t ?? baseName(file), bpm: meta.tempo, meter: meta.time, format: 'chordpro', content });
+    return result;
+  }
+}
+// Saját, egyszerű tervformátum: { name, songs: [{ title, bpm, meter, chordpro }] }
+class PlanJsonImporter extends Base {
+  async parse(file) {
+    const plan = JSON.parse(await file.text());
+    if (typeof plan?.name !== 'string' || !Array.isArray(plan.songs) || !plan.songs.every((s) => typeof s?.title === 'string')) {
+      throw new Error(t('ismeretlen JSON szerkezet'));
+    }
+    const result = empty();
+    for (const s of plan.songs) addSong(result, this.ctx, { ...s, format: 'chordpro', content: String(s.chordpro ?? '') });
+    result.setLists.push(createRecord({ name: plan.name.slice(0, 60) }, this.ctx));
+    return result;
+  }
+}
+class PdfImporter extends Base {
+  async parse(file) {
+    if (await file.slice(0, 5).text() !== '%PDF-') throw new Error(t('nem PDF'));
+    const result = empty();
+    const blob = createRecord({ name: file.name, mime: 'application/pdf', blob: file.slice(0, file.size, 'application/pdf') }, this.ctx);
+    result.blobs.push(blob);
+    addSong(result, this.ctx, { title: baseName(file), format: 'pdf', blobId: blob.id });
+    return result;
+  }
+}
+
+export async function importFiles(db, ctx, files) {
+  const adapters = [new ChordProImporter(ctx, /\.(cho|crd|chopro|chordpro|pro|txt)$/i), new PlanJsonImporter(ctx, /\.json$/i), new PdfImporter(ctx, /\.pdf$/i)];
+  const total = empty();
+  for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name, 'hu', { numeric: true }))) {
+    try {
+      const adapter = adapters.find((a) => a.canHandle(file));
+      if (!adapter) throw new Error(t('nem támogatott fájltípus'));
+      if (file.size > 20e6) throw new Error(t('20 MB-nál nagyobb'));
+      const part = await adapter.parse(file);
+      for (const key of Object.keys(total)) total[key].push(...part[key]);
+    } catch (e) { total.warnings.push(`${file.name}: ${e.message}`); }
+  }
+  if (!total.songs.length) return total;
+  const listRecord = total.setLists[0] ?? createRecord({ name: `${t('Import')} ${new Date().toLocaleDateString(lang)}` }, ctx);
+  total.setLists = [listRecord];
+  total.setListItems = total.songs.map((song, i) => createRecord({ setListId: listRecord.id, songId: song.id, chartVersionId: null,
+    position: i + 1, bpm: song.bpm, meter: song.meter, duration: { unit: 'none', value: 4 } }, ctx));
+  const stores = ['songs', 'chartVersions', 'setLists', 'setListItems', 'blobs'];
+  await new Promise((res, rej) => {
+    const tx = db.transaction(stores, 'readwrite');
+    tx.oncomplete = res;
+    tx.onabort = () => rej(tx.error);
+    for (const store of stores) for (const row of total[store]) tx.objectStore(store).add(row);
+  });
+  return total;
+}
