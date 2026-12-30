@@ -3,7 +3,7 @@ import { el } from '../../ui/dom.js';
 import { createRecord, save } from '../../db/schema.js';
 import { METERS } from '../../audio/meter.js';
 import { importControl } from '../../import/control.js';
-import { read, addToList } from './library.js';
+import { read, addToList, indexPdfs } from './library.js';
 import { searchSongs } from './search.js';
 
 const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
@@ -62,8 +62,9 @@ export function createSongPicker(store, listId, onAdded) {
     } catch { fail(); }
   };
 
-  load().catch(fail);
-  return el('div', { className: 'picker' }, query, el('div', { className: 'checks' }, titleLabel, contentLabel), results, status,
+  load().then(() => indexPdfs(store)).then((changed) => changed && load()).catch(fail);
+  return el('div', { className: 'picker' }, query, el('div', { className: 'checks' }, titleLabel, contentLabel),
+    el('small', { textContent: t('Ötvonalas kottában hangokra kereshetsz, pl. C D E.') }), results, status,
     importControl(store, listId, () => { load().catch(fail); onAdded(); }),
     el('details', {}, el('summary', { textContent: t('Új dal') }), form));
 }

@@ -114,7 +114,9 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
   ink.addEventListener('pointerup', finish);
   ink.addEventListener('pointercancel', finish);
 
+  let loads = 0;
   async function load(wanted) {
+    const mine = ++loads;
     const entry = entries[index];
     player.show(entries, index);
     if (!entry) {
@@ -135,11 +137,15 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const next = versions.find((v) => v.id === (wanted ?? entry.versionId)) ?? versions[0];
     const stored = next && (await read('annotations')).find((a) => a.chartVersionId === next.id);
-    if (entries[index] !== entry) return; // közben továbbléptek
+    if (mine !== loads) return; // közben továbbléptek
     version = next;
     select.replaceChildren(...versions.map((v) => el('option', { value: v.id, textContent: v.label })));
     select.hidden = !version;
-    page.replaceChildren(version ? renderChart(version) : el('p', { textContent: t('Ehhez a dalhoz még nincs kotta. A Kották oldalon adhatsz hozzá.') }));
+    const chart = version ? renderChart(version, { save: false }) : el('p', { textContent: t('Ehhez a dalhoz még nincs kotta. A Kották oldalon adhatsz hozzá.') });
+    page.replaceChildren(chart);
+    ink.replaceChildren();
+    await chart.ready; // PDF: meg kell várni a lapok méretét, különben a rajzréteg rövid lenne
+    if (mine !== loads) return;
     if (version) {
       select.value = version.id;
       if (wanted) {

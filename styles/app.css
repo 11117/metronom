@@ -128,3 +128,5 @@ summary { min-height: var(--touch); display: flex; align-items: center; cursor: 
 .queue li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding: 4px 0; }
 .queue .link { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .queue li.current .link { color: var(--brass); }
+.pdf canvas { display: block; width: 100%; height: auto; background: #fff; margin-bottom: 12px; }
+.page > div > .pdf { margin: -32px; }

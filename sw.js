@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -19,6 +19,23 @@ const FILES = [
   './src/features/backup/panel.js', './src/features/backup/backup.js', './src/features/backup/validate.js',
   './src/i18n.js', './src/i18n/strings.js',
   './src/audio/engine.js', './src/audio/mic.js', './src/audio/pitch.js', './src/audio/notes.js', './src/audio/stability.js',
+  './src/features/charts/pdf.js', './vendor/pdfjs/pdf.min.js', './vendor/pdfjs/pdf.worker.min.js',
+  './vendor/pdfjs/fonts/FoxitDingbats.pfb',
+  './vendor/pdfjs/fonts/FoxitFixed.pfb',
+  './vendor/pdfjs/fonts/FoxitFixedBold.pfb',
+  './vendor/pdfjs/fonts/FoxitFixedBoldItalic.pfb',
+  './vendor/pdfjs/fonts/FoxitFixedItalic.pfb',
+  './vendor/pdfjs/fonts/FoxitSerif.pfb',
+  './vendor/pdfjs/fonts/FoxitSerifBold.pfb',
+  './vendor/pdfjs/fonts/FoxitSerifBoldItalic.pfb',
+  './vendor/pdfjs/fonts/FoxitSerifItalic.pfb',
+  './vendor/pdfjs/fonts/FoxitSymbol.pfb',
+  './vendor/pdfjs/fonts/LICENSE_FOXIT',
+  './vendor/pdfjs/fonts/LICENSE_LIBERATION',
+  './vendor/pdfjs/fonts/LiberationSans-Bold.ttf',
+  './vendor/pdfjs/fonts/LiberationSans-BoldItalic.ttf',
+  './vendor/pdfjs/fonts/LiberationSans-Italic.ttf',
+  './vendor/pdfjs/fonts/LiberationSans-Regular.ttf',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png',
 ].map((p) => new URL(p, self.location).href);
 

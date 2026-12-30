@@ -2,6 +2,7 @@ import { t, lang } from '../i18n.js';
 import { ImportAdapter } from '../core/adapters.js';
 import { createRecord, list } from '../db/schema.js';
 import { parseChordPro } from '../features/charts/chordpro.js';
+import { extractText } from '../features/charts/pdf.js';
 import { METERS } from '../audio/meter.js';
 
 const empty = () => ({ songs: [], chartVersions: [], setLists: [], setListItems: [], blobs: [], warnings: [] });
@@ -47,6 +48,8 @@ class PdfImporter extends Base {
     const blob = createRecord({ name: file.name, mime: 'application/pdf', blob: file.slice(0, file.size, 'application/pdf') }, this.ctx);
     result.blobs.push(blob);
     addSong(result, this.ctx, { title: baseName(file), format: 'pdf', blobId: blob.id });
+    // a hibás vagy jelszavas PDF is bekerül, csak a tartalma nem lesz kereshető
+    result.chartVersions[0].text = await extractText(blob.blob).catch(() => '');
     return result;
   }
 }

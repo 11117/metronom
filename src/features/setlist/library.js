@@ -1,4 +1,5 @@
 import { createRecord, save, softDelete, list } from '../../db/schema.js';
+import { extractText } from '../charts/pdf.js';
 
 export const read = (store, name) => list(store.db, name, store.ctx.workspaceId);
 
@@ -47,3 +48,16 @@ export const swapItems = (store, a, b) => inOrder(async () => {
 });
 
 export const removeItem = (store, item) => inOrder(() => softDelete(store.db, 'setListItems', item));
+
+// a korábban importált PDF-ek szövegét egyszer, utólag olvassa ki
+export const indexPdfs = (store) => inOrder(async () => {
+  const missing = (await read(store, 'chartVersions')).filter((v) => v.format === 'pdf' && v.text === undefined);
+  if (!missing.length) return false;
+  const blobs = await read(store, 'blobs');
+  for (const version of missing) {
+    const file = blobs.find((b) => b.id === version.blobId);
+    if (!file?.blob) continue;
+    await save(store.db, 'chartVersions', { ...version, text: await extractText(file.blob).catch(() => '') });
+  }
+  return true;
+});
