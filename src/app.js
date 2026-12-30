@@ -1,3 +1,4 @@
+import { t, lang } from './i18n.js';
 import { startRouter } from './router.js';
 import { routes } from './ui/views.js';
 import { el } from './ui/dom.js';
@@ -22,15 +23,15 @@ const app = {
   dbError: null,
   toggleTheme: () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'),
   async install() {
-    if (!installEvent) return 'Ha még nincs telepítve: a böngésző menüjében válaszd a „Telepítés” vagy „Főképernyőhöz adás” pontot (iPhone-on a Megosztás gomb alatt).';
+    if (!installEvent) return t('Ha még nincs telepítve: a böngésző menüjében válaszd a „Telepítés” vagy „Főképernyőhöz adás” pontot (iPhone-on a Megosztás gomb alatt).');
     installEvent.prompt();
     const { outcome } = await installEvent.userChoice;
     installEvent = null;
-    return outcome === 'accepted' ? 'Telepítve.' : 'A telepítés elmaradt.';
+    return outcome === 'accepted' ? t('Telepítve.') : t('A telepítés elmaradt.');
   },
   async persist() {
     const ok = await navigator.storage?.persist?.();
-    return ok ? 'A tárolás tartós.' : 'A böngésző most nem adott tartós tárolást.';
+    return ok ? t('A tárolás tartós.') : t('A böngésző most nem adott tartós tárolást.');
   },
 };
 
@@ -57,6 +58,37 @@ function icon(id) {
 $('.nav').append(...routes.map((r) => el('a', { href: `#/${r.id}` }, icon(r.id), el('span', { textContent: r.label }))));
 app.dbReady = openDatabase().then(async (db) => ({ db, ctx: await ensureDefaults(db) }));
 let leave = null;
+const svgNode = (tag, attrs) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+// egyszerűsített, saját rajzolású zászlók
+function flag(code) {
+  const svg = svgNode('svg', { viewBox: '0 0 30 20', class: 'flag', 'aria-hidden': 'true' });
+  const rect = (x, y, width, height, fill) => svg.append(svgNode('rect', { x, y, width, height, fill }));
+  const rows = (...c) => c.forEach((f, i) => rect(0, i * 20 / c.length, 30, 20 / c.length, f));
+  const cols = (...c) => c.forEach((f, i) => rect(i * 10, 0, 10, 20, f));
+  if (code === 'hu') rows('#ce2939', '#fff', '#477050');
+  else if (code === 'de') rows('#111', '#d00', '#fc0');
+  else if (code === 'fr') cols('#0055a4', '#fff', '#ef4135');
+  else if (code === 'pl') rows('#fff', '#dc143c');
+  else if (code === 'it') cols('#009246', '#fff', '#ce2b37');
+  else if (code === 'sk') { rows('#fff', '#0b4ea2', '#ee1c25'); rect(6, 5, 8, 10, '#ee1c25'); rect(9, 6, 2, 8, '#fff'); rect(7, 8, 6, 2, '#fff'); }
+  else if (code === 'es') { rows('#aa151b', '#f1bf00', '#f1bf00', '#aa151b'); }
+  else { rect(0, 0, 30, 20, '#012169'); rect(11, 0, 8, 20, '#fff'); rect(0, 6, 30, 8, '#fff'); rect(13, 0, 4, 20, '#c8102e'); rect(0, 8, 30, 4, '#c8102e'); }
+  return svg;
+}
+const globe = svgNode('svg', { viewBox: '0 0 24 24', class: 'globe', 'aria-hidden': 'true' });
+globe.append(svgNode('path', { d: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18' }));
+$('#lang').append(globe, flag(lang), el('span', { textContent: 'Language', lang: 'en' }));
+$('#lang').onclick = () => {
+  if (location.hash === '#/settings/language') $('#language')?.scrollIntoView({ block: 'center' });
+  else location.hash = '#/settings/language';
+};
+document.documentElement.lang = lang;
+$('#update').textContent = t('Frissítés');
+$('.nav').ariaLabel = t('Fő menü');
 startRouter(routes, (route, param) => {
   leave?.();
   $('#title').textContent = route.label;
@@ -72,7 +104,7 @@ startRouter(routes, (route, param) => {
 });
 
 app.dbReady.then(({ db }) => loadMetronome(db)).catch(() => {
-  app.dbError = 'A helyi adattár nem érhető el (például privát módban).';
+  app.dbError = t('A helyi adattár nem érhető el (például privát módban).');
 });
 
 if ('serviceWorker' in navigator) {
