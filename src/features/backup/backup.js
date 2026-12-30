@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 import { STORES, validateBackup, cleanSettings } from './validate.js';
 import { getMeta, setMeta } from '../../db/schema.js';
 
@@ -24,7 +25,7 @@ export async function exportBackup(db) {
 
 // Összefésülés: az újabb updatedAt nyer; egyetlen tranzakció (mindent vagy semmit).
 export async function restoreBackup(db, ctx, file) {
-  if (file.size > 100e6) throw new Error('A fájl túl nagy.');
+  if (file.size > 100e6) throw new Error(t('A fájl túl nagy.'));
   const data = validateBackup(JSON.parse(await file.text()));
   const rows = { ...data.stores, blobs: data.stores.blobs.map(({ data: b64, ...rest }) => ({ ...rest, blob: fromBase64(b64, rest.mime) })) };
   let count = 0;

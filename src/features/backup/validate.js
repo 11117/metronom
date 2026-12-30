@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 export const STORES = ['songs', 'chartVersions', 'annotations', 'setLists', 'setListItems', 'tuningProfiles', 'blobs'];
 const str = (v) => typeof v === 'string';
 const num = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
@@ -16,11 +17,11 @@ const RULES = {
   blobs: (r) => str(r.name) && str(r.data) && r.mime === 'application/pdf',
 };
 export function validateBackup(data) {
-  if (data?.format !== 'zenesz-backup' || data.version !== 1) throw new Error('Ez nem Zenész mentésfájl.');
+  if (data?.format !== 'zenesz-backup' || data.version !== 1) throw new Error(t('Ez nem Zenész mentésfájl.'));
   for (const store of STORES) {
     const rows = data.stores?.[store];
     if (!Array.isArray(rows) || !rows.every((r) => r && str(r.id) && str(r.updatedAt) && RULES[store](r))) {
-      throw new Error(`Hibás adat a mentésben: ${store}. Semmi sem változott.`);
+      throw new Error(t('Hibás adat a mentésben: {s}. Semmi sem változott.', { s: store }));
     }
   }
   return data;
@@ -35,7 +36,7 @@ export function cleanSettings({ tuner: t, metronome: m } = {}) {
   if (m && num(m.bpm, 30, 300) && meters.includes(m.meter) && ['click', 'wood', 'beep', 'hat'].includes(m.sound)
     && ['none', 'bars', 'min'].includes(m.unit) && num(m.length, 1, 999) && num(m.volume, 0, 1) && num(m.master, 0, 1)) {
     const { bpm, meter, sound, unit, length, volume, master } = m;
-    out.metronome = { bpm, meter, sound, unit, length, volume, master };
+    out.metronome = { bpm, meter, sound, unit, length, volume, master, accent: m.accent !== false };
   }
   return out;
 }

@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [

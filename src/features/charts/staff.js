@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 export const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
 const BOTTOM = { treble: 30, bass: 18 }; // E4, illetve G2 diatonikus sorszáma
 export const step = (pitch) => Number(pitch.slice(1)) * 7 + LETTERS.indexOf(pitch[0]);
@@ -40,7 +41,7 @@ export function renderStaff(data, selected = -1, onSelect = null) {
   for (let l = 0; l < lines; l++) {
     const top = l * 160 + 50;
     for (let i = 0; i < 5; i++) stroke(20, top + i * 14, 980, top + i * 14, 1.5);
-    svg.append(make('text', { x: 24, y: top + 38, 'font-size': 26, fill: 'currentColor' }, data.clef === 'bass' ? 'F-kulcs' : 'G-kulcs'));
+    svg.append(make('text', { x: 24, y: top + 38, 'font-size': 26, fill: 'currentColor' }, data.clef === 'bass' ? t('F-kulcs') : t('G-kulcs')));
   }
   placed.forEach((n, i) => {
     const top = n.line * 160 + 50, bottom = top + 56;
@@ -48,7 +49,7 @@ export function renderStaff(data, selected = -1, onSelect = null) {
     g.append(make('rect', { x: n.x - 26, y: top - 40, width: 52, height: 136, fill: 'transparent' }));
     const line = (x1, y1, x2, y2) => g.append(make('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 2.5 }));
     if (!n.pitch) {
-      g.append(make('text', { x: n.x, y: top + 36, 'text-anchor': 'middle', 'font-size': 24, fill: 'currentColor' }, `szün. 1/${n.dur}`));
+      g.append(make('text', { x: n.x, y: top + 36, 'text-anchor': 'middle', 'font-size': 24, fill: 'currentColor' }, `${t('szün.')} 1/${n.dur}`));
     } else {
       const pos = step(n.pitch) - BOTTOM[data.clef];
       const y = bottom - pos * 7;

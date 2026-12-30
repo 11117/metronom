@@ -103,3 +103,13 @@ summary { min-height: var(--touch); display: flex; align-items: center; cursor: 
   .split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions .btn { margin: 0; }
+#lang { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.globe { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
+.switch { display: flex; justify-content: space-between; align-items: center; min-height: var(--touch); margin-bottom: 14px; font-weight: 600; cursor: pointer; }
+.switch input { width: 26px; min-height: 26px; accent-color: var(--brass); }
+.beats.flat i.strong { height: 16px; margin-top: 5px; border-radius: 50%; }
+.nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) { .nav a { font-size: .6rem; letter-spacing: -.01em; } }

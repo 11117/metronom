@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { openDatabase } from '../../db/schema.js';
 import { download } from '../backup/panel.js';
@@ -11,7 +12,7 @@ function pdfCard(blobId) {
     const request = db.transaction('blobs').objectStore('blobs').get(blobId);
     request.onsuccess = () => { if (request.result) download(request.result.blob, request.result.name); db.close(); };
   };
-  return el('div', {}, el('p', { textContent: 'PDF kotta.' }), el('button', { type: 'button', className: 'btn', textContent: 'PDF mentése / megnyitása', onclick: open }));
+  return el('div', {}, el('p', { textContent: t('PDF kotta.') }), el('button', { type: 'button', className: 'btn', textContent: t('PDF mentése / megnyitása'), onclick: open }));
 }
 
 export function renderChart({ format, content, blobId }) {

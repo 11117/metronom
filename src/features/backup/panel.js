@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { exportBackup, restoreBackup } from './backup.js';
 import { importFiles } from '../../import/adapters.js';
@@ -11,8 +12,8 @@ export function download(blob, name) {
 export function createBackupPanel(app) {
   const status = el('p', { role: 'status' });
   const run = async (task) => {
-    status.textContent = 'Dolgozom…';
-    try { status.textContent = await task(await app.dbReady); } catch (e) { status.textContent = `Nem sikerült: ${e.message}`; }
+    status.textContent = t('Dolgozom…');
+    try { status.textContent = await task(await app.dbReady); } catch (e) { status.textContent = `${t('Nem sikerült:')} ${e.message}`; }
   };
   const picker = (label, props, task) => {
     const input = el('input', { type: 'file', ...props });
@@ -20,15 +21,15 @@ export function createBackupPanel(app) {
     return el('label', { className: 'field' }, el('span', { textContent: label }), input);
   };
   return el('div', { className: 'panel glass' },
-    el('button', { type: 'button', className: 'btn', textContent: 'Biztonsági mentés letöltése', onclick: () => run(async ({ db }) => {
+    el('button', { type: 'button', className: 'btn', textContent: t('Biztonsági mentés letöltése'), onclick: () => run(async ({ db }) => {
       download(await exportBackup(db), `zenesz-mentes-${new Date().toISOString().slice(0, 10)}.json`);
-      return 'A mentés elkészült.';
+      return t('A mentés elkészült.');
     }) }),
-    picker('Mentés visszatöltése', { accept: '.json' }, async ({ db, ctx }, [file]) =>
-      `${await restoreBackup(db, ctx, file)} elem került be vagy frissült. A beállítások az oldal újratöltése után érvényesek.`),
-    picker('Kották importálása (ChordPro, PDF, terv JSON)', { multiple: true, accept: '.cho,.crd,.chopro,.chordpro,.pro,.txt,.json,.pdf' }, async ({ db, ctx }, files) => {
+    picker(t('Mentés visszatöltése'), { accept: '.json' }, async ({ db, ctx }, [file]) =>
+      t('{n} elem került be vagy frissült. A beállítások az oldal újratöltése után érvényesek.', { n: await restoreBackup(db, ctx, file) })),
+    picker(t('Kották importálása (ChordPro, PDF, terv JSON)'), { multiple: true, accept: '.cho,.crd,.chopro,.chordpro,.pro,.txt,.json,.pdf' }, async ({ db, ctx }, files) => {
       const r = await importFiles(db, ctx, files);
-      return [`${r.songs.length} dal importálva${r.songs.length ? `, set list: ${r.setLists[0].name}` : ''}.`, ...r.warnings].join(' ');
+      return [t('{n} dal importálva.', { n: r.songs.length }), ...r.warnings].join(' ');
     }),
     status);
 }

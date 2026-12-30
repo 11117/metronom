@@ -1,3 +1,4 @@
+import { t, lang } from '../i18n.js';
 import { ImportAdapter } from '../core/adapters.js';
 import { createRecord } from '../db/schema.js';
 import { parseChordPro } from '../features/charts/chordpro.js';
@@ -10,7 +11,7 @@ function addSong(result, ctx, { title, bpm, meter, format, content = '', blobId 
   const song = createRecord({ title: String(title).slice(0, 100),
     bpm: Math.min(300, Math.max(30, Math.round(Number(bpm)) || 100)), meter: Object.hasOwn(METERS, meter) ? meter : '4/4' }, ctx);
   result.songs.push(song);
-  result.chartVersions.push(createRecord({ songId: song.id, format, label: 'Importált', content, blobId }, ctx));
+  result.chartVersions.push(createRecord({ songId: song.id, format, label: t('Importált'), content, blobId }, ctx));
 }
 
 class Base extends ImportAdapter {
@@ -31,7 +32,7 @@ class PlanJsonImporter extends Base {
   async parse(file) {
     const plan = JSON.parse(await file.text());
     if (typeof plan?.name !== 'string' || !Array.isArray(plan.songs) || !plan.songs.every((s) => typeof s?.title === 'string')) {
-      throw new Error('ismeretlen JSON szerkezet');
+      throw new Error(t('ismeretlen JSON szerkezet'));
     }
     const result = empty();
     for (const s of plan.songs) addSong(result, this.ctx, { ...s, format: 'chordpro', content: String(s.chordpro ?? '') });
@@ -41,7 +42,7 @@ class PlanJsonImporter extends Base {
 }
 class PdfImporter extends Base {
   async parse(file) {
-    if (await file.slice(0, 5).text() !== '%PDF-') throw new Error('nem PDF');
+    if (await file.slice(0, 5).text() !== '%PDF-') throw new Error(t('nem PDF'));
     const result = empty();
     const blob = createRecord({ name: file.name, mime: 'application/pdf', blob: file.slice(0, file.size, 'application/pdf') }, this.ctx);
     result.blobs.push(blob);
@@ -56,14 +57,14 @@ export async function importFiles(db, ctx, files) {
   for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name, 'hu', { numeric: true }))) {
     try {
       const adapter = adapters.find((a) => a.canHandle(file));
-      if (!adapter) throw new Error('nem támogatott fájltípus');
-      if (file.size > 20e6) throw new Error('20 MB-nál nagyobb');
+      if (!adapter) throw new Error(t('nem támogatott fájltípus'));
+      if (file.size > 20e6) throw new Error(t('20 MB-nál nagyobb'));
       const part = await adapter.parse(file);
       for (const key of Object.keys(total)) total[key].push(...part[key]);
     } catch (e) { total.warnings.push(`${file.name}: ${e.message}`); }
   }
   if (!total.songs.length) return total;
-  const listRecord = total.setLists[0] ?? createRecord({ name: `Import ${new Date().toLocaleDateString('hu')}` }, ctx);
+  const listRecord = total.setLists[0] ?? createRecord({ name: `${t('Import')} ${new Date().toLocaleDateString(lang)}` }, ctx);
   total.setLists = [listRecord];
   total.setListItems = total.songs.map((song, i) => createRecord({ setListId: listRecord.id, songId: song.id, chartVersionId: null,
     position: i + 1, bpm: song.bpm, meter: song.meter, duration: { unit: 'none', value: 4 } }, ctx));
