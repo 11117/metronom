@@ -23,7 +23,7 @@ export function createBackupPanel(app) {
   };
   return el('div', { className: 'panel glass' },
     withIcon(el('button', { type: 'button', className: 'btn', textContent: t('Biztonsági mentés letöltése'), onclick: () => run(async ({ db }) => {
-      download(await exportBackup(db), `zenesz-mentes-${new Date().toISOString().slice(0, 10)}.json`);
+      download(await exportBackup(db), `cadenzia-mentes-${new Date().toISOString().slice(0, 10)}.json`);
       return t('A mentés elkészült.');
     }) })),
     picker(t('Mentés visszatöltése'), { accept: '.json' }, async ({ db, ctx }, [file]) =>

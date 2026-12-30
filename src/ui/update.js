@@ -10,6 +10,19 @@ const CHECK = 60000; // ilyen gyakran nézi meg, van-e új verzió
 const busy = () => metronome.isRunning() || isListening()
   || Boolean(document.querySelector('dialog[open]')) || /^#\/setlists\/./.test(location.hash);
 
+let current = null, apply = () => {};
+
+// kézi ellenőrzés a Beállításokból: ha van új verzió, azonnal átvált rá
+export async function checkForUpdate() {
+  if (!current) return false;
+  await current.update();
+  const worker = current.installing;
+  if (worker) await new Promise((res) => worker.addEventListener('statechange', () => { if (worker.state !== 'installing') res(); }));
+  if (!current.waiting) return false;
+  apply();
+  return true;
+}
+
 export function startUpdates(button) {
   if (!('serviceWorker' in navigator)) return;
   let reloadRequested = false, lastBusy = -Infinity;
@@ -18,10 +31,12 @@ export function startUpdates(button) {
     if (!registration) return;
     document.body.append(button); // a fejléc elmosása miatt ott nem lehetne a képernyő aljára tenni
     setLabel(button, 'update', t('Új verzió: frissítés'));
-    button.onclick = () => {
+    current = registration;
+    apply = () => {
       reloadRequested = true;
       registration.waiting?.postMessage('skipWaiting');
     };
+    button.onclick = apply;
     const show = () => {
       if (busy()) lastBusy = Date.now();
       const ready = registration.waiting && navigator.serviceWorker.controller;

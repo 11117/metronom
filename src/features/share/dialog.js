@@ -1,6 +1,7 @@
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { withIcon } from '../../ui/icons.js';
+import { openModal } from '../../ui/modal.js';
 import { download } from '../backup/panel.js';
 import { encode, decode, codeFrom, validate } from './codec.js';
 import { buildPayload, toRecords, saveRecords } from './data.js';
@@ -8,17 +9,6 @@ import { buildPayload, toRecords, saveRecords } from './data.js';
 const QR_MAX = 2300; // ennél hosszabb link már nem olvasható be megbízhatóan
 
 const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
-
-function modal(title, ...children) {
-  const dialog = el('dialog', { className: 'sheet glass' });
-  dialog.append(el('h2', { textContent: title }), ...children, button(t('Bezárás'), () => dialog.close(), 'btn ghost'));
-  const close = () => dialog.close();
-  addEventListener('hashchange', close);
-  dialog.addEventListener('close', () => { removeEventListener('hashchange', close); dialog.remove(); });
-  document.body.append(dialog);
-  dialog.showModal();
-  return dialog;
-}
 
 async function qrSvg(text) {
   const { default: qrcode } = await import(new URL('../../../vendor/qrcode/qrcode.js', import.meta.url).href);
@@ -42,7 +32,7 @@ async function qrSvg(text) {
 export async function openShare(store, request) {
   const status = el('p', { role: 'status', textContent: t('Dolgozom…') });
   const body = el('div');
-  modal(t('Megosztás'), body, status);
+  openModal(t('Megosztás'), body, status);
   try {
     const { payload, skippedPdf } = await buildPayload(store, request);
     const link = `${location.origin}${location.pathname}#/import/${await encode(payload)}`;
@@ -62,7 +52,7 @@ export async function openShare(store, request) {
 
     // fájl: mindent visz, a PDF-eket is
     const full = fits ? { payload } : await buildPayload(store, request, { withPdf: true });
-    const name = `zenesz-${new Date().toISOString().slice(0, 10)}.json`;
+    const name = `cadenzia-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([JSON.stringify(full.payload)], name, { type: 'application/json' });
     body.append(button(t('Fájl mentése'), () => download(file, name)));
     // a megosztó-lapok a .json-t gyakran elutasítják, szövegfájlként viszont elfogadják
@@ -85,21 +75,21 @@ export function confirmImport(store, payload, onDone) {
       onDone?.();
     } catch { status.textContent = t('Nem sikerült:'); add.disabled = false; }
   });
-  const dialog = modal(t('Megosztott anyag fogadása'),
+  const dialog = openModal(t('Megosztott anyag fogadása'),
     el('p', { textContent: t('{n} dal', { n: payload.songs.length }) }),
     el('ul', { className: 'results' }, ...names.map((n) => el('li', { textContent: n }))), add, status);
 }
 
 export async function receiveLink(store, text, onDone) {
   try { confirmImport(store, await decode(codeFrom(text)), onDone); }
-  catch { modal(t('Megosztott anyag fogadása'), el('p', { textContent: t('A link hibás vagy hiányos.') })); }
+  catch { openModal(t('Megosztott anyag fogadása'), el('p', { textContent: t('A link hibás vagy hiányos.') })); }
 }
 
 export async function receiveFile(store, file, onDone) {
   try {
     if (file.size > 40e6) throw new Error('túl nagy');
     confirmImport(store, validate(JSON.parse(await file.text())), onDone);
-  } catch { modal(t('Megosztott anyag fogadása'), el('p', { textContent: t('A fájl nem olvasható megosztásként.') })); }
+  } catch { openModal(t('Megosztott anyag fogadása'), el('p', { textContent: t('A fájl nem olvasható megosztásként.') })); }
 }
 
 export function receivePanel(store) {

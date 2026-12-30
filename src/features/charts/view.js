@@ -96,8 +96,8 @@ export function createChartsView(app, songId) {
       share: (ids) => openShare(store, { songIds: ids }),
     });
     root.replaceChildren(el('h1', { textContent: t('Kották') }), selection.bar,
-      ...songs.map((s) => el('div', { className: 'pick' }, selection.box(s.id, s.title),
-        el('a', { className: 'row glass', href: `#/charts/${s.id}`, textContent: s.title }))),
+      ...songs.map((s) => el('div', { className: 'pick glass' }, selection.box(s.id, s.title),
+        el('a', { className: 'row', href: `#/charts/${s.id}`, textContent: s.title }))),
       el('div', { className: 'panel glass' }, importer ??= importControl(store, null, () => loadAll().catch(fail))), form, status);
   }
 

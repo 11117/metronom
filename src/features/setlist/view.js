@@ -57,8 +57,8 @@ export function createSetListView(app, listId) {
       share: (ids) => contents(ids).then((chosen) => openShare(store, { lists: chosen }), fail),
     });
     root.replaceChildren(el('h1', { textContent: t('Set listek') }), selection.bar,
-      ...lists.map((l) => el('div', { className: 'pick' }, selection.box(l.id, l.name),
-        el('a', { className: 'row glass', href: `#/setlists/${l.id}`, textContent: l.name }))),
+      ...lists.map((l) => el('div', { className: 'pick glass' }, selection.box(l.id, l.name),
+        el('a', { className: 'row', href: `#/setlists/${l.id}`, textContent: l.name }))),
       form, receivePanel(store), message);
   }
 
@@ -128,7 +128,7 @@ export function createSetListView(app, listId) {
       share: (ids) => openShare(store, { lists: [{ name: current.name, items: chosenItems(ids) }] }),
     });
     rows.append(...items.map((item, i) => el('li', { className: 'glass' },
-      el('div', { className: 'pick' }, selection.box(item.id, songTitle(item)), button(songTitle(item), () => go(i - index), 'link')), el('small', { textContent: describe(item) }),
+      selection.box(item.id, songTitle(item)), button(songTitle(item), () => go(i - index), 'link'), el('small', { textContent: describe(item) }),
       el('span', {},
         button('↑', () => move(i, -1), 'chip'), button('↓', () => move(i, 1), 'chip'),
         button('✕', () => removeItem(store, item).then(() => {

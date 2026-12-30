@@ -173,7 +173,7 @@ Importált|Imported|Importiert|Importé|Zaimportowano|Importato|Importované|Imp
 Import|Import|Import|Import|Import|Import|Import|Importación
 A mikrofon itt nem érhető el (HTTPS szükséges).|Microphone unavailable here (HTTPS required).|Mikrofon nicht verfügbar (HTTPS nötig).|Micro indisponible (HTTPS requis).|Mikrofon niedostępny (wymagany HTTPS).|Microfono non disponibile (serve HTTPS).|Mikrofón nedostupný (vyžaduje HTTPS).|Micrófono no disponible (requiere HTTPS).
 A fájl túl nagy.|The file is too large.|Datei zu groß.|Fichier trop volumineux.|Plik jest za duży.|File troppo grande.|Súbor je príliš veľký.|Archivo demasiado grande.
-Ez nem Zenész mentésfájl.|This is not a Zenész backup file.|Keine Zenész-Sicherung.|Ce n’est pas une sauvegarde Zenész.|To nie jest kopia Zenész.|Non è un backup di Zenész.|Toto nie je záloha Zenész.|No es una copia de Zenész.
+Ez nem Cadenzia mentésfájl.|This is not a Cadenzia backup file.|Keine Cadenzia-Sicherung.|Ce n’est pas une sauvegarde Cadenzia.|To nie jest kopia Cadenzia.|Non è un backup di Cadenzia.|Toto nie je záloha Cadenzia.|No es una copia de Cadenzia.
 Hibás adat a mentésben: {s}. Semmi sem változott.|Invalid data in backup: {s}. Nothing changed.|Fehlerhafte Daten: {s}. Nichts geändert.|Données invalides : {s}. Rien n’a changé.|Błędne dane: {s}. Nic nie zmieniono.|Dati non validi: {s}. Nessuna modifica.|Chybné údaje: {s}. Nič sa nezmenilo.|Datos no válidos: {s}. Sin cambios.
 A beállítás nem menthető.|Setting could not be saved.|Einstellung nicht gespeichert.|Réglage non enregistré.|Nie zapisano ustawienia.|Impostazione non salvata.|Nastavenie sa neuložilo.|No se guardó el ajuste.
 Engedélyezd a mikrofont a böngésző beállításaiban.|Allow the microphone in your browser settings.|Mikrofon in den Browsereinstellungen erlauben.|Autorisez le micro dans le navigateur.|Zezwól na mikrofon w przeglądarce.|Consenti il microfono nel browser.|Povoľte mikrofón v prehliadači.|Permite el micrófono en el navegador.
@@ -226,4 +226,8 @@ A fájl nem olvasható megosztásként.|The file is not a valid share.|Die Datei
 Ide illeszd be a kapott linket|Paste the received link here|Erhaltenen Link hier einfügen|Collez ici le lien reçu|Wklej tu otrzymany link|Incolla qui il link ricevuto|Sem vložte prijatý odkaz|Pega aquí el enlace recibido
 Link megnyitása|Open link|Link öffnen|Ouvrir le lien|Otwórz link|Apri link|Otvoriť odkaz|Abrir enlace
 vagy a kapott fájl|or the received file|oder die erhaltene Datei|ou le fichier reçu|lub otrzymany plik|o il file ricevuto|alebo prijatý súbor|o el archivo recibido
+Frissítés keresése|Check for updates|Nach Updates suchen|Rechercher une mise à jour|Sprawdź aktualizacje|Cerca aggiornamenti|Skontrolovať aktualizácie|Buscar actualizaciones
+Ez a legújabb verzió.|This is the latest version.|Das ist die neueste Version.|Vous avez la dernière version.|To najnowsza wersja.|Questa è l’ultima versione.|Toto je najnovšia verzia.|Esta es la última versión.
+Nem sikerült ellenőrizni (nincs internet?).|Could not check (offline?).|Prüfung fehlgeschlagen (offline?).|Vérification impossible (hors ligne ?).|Nie można sprawdzić (brak internetu?).|Controllo non riuscito (offline?).|Nepodarilo sa overiť (bez internetu?).|No se pudo comprobar (¿sin conexión?).
+Verzió: {v}|Version: {v}|Version: {v}|Version : {v}|Wersja: {v}|Versione: {v}|Verzia: {v}|Versión: {v}
 `;

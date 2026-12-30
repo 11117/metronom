@@ -17,7 +17,7 @@ const RULES = {
   blobs: (r) => str(r.name) && str(r.data) && r.mime === 'application/pdf',
 };
 export function validateBackup(data) {
-  if (data?.format !== 'zenesz-backup' || data.version !== 1) throw new Error(t('Ez nem Zenész mentésfájl.'));
+  if (data?.format !== 'zenesz-backup' || data.version !== 1) throw new Error(t('Ez nem Cadenzia mentésfájl.'));
   for (const store of STORES) {
     const rows = data.stores?.[store];
     if (!Array.isArray(rows) || !rows.every((r) => r && str(r.id) && str(r.updatedAt) && RULES[store](r))) {

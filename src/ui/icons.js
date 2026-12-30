@@ -74,7 +74,7 @@ const BY_TEXT = new Map(Object.entries({
   'Biztonsági mentés letöltése': 'save', 'Mentés visszatöltése': 'upload', 'Kották importálása (ChordPro, PDF, terv JSON)': 'upload',
   'Megosztás': 'share', 'Set list megosztása': 'share', 'Link küldése': 'share', 'Fájl küldése': 'share', 'Link másolása': 'copy',
   'Fájl mentése': 'save', 'Link megnyitása': 'open', 'Megosztott anyag fogadása': 'upload', 'Set list ebből': 'list', 'Eltávolítás': 'trash',
-  'Téma váltása': 'theme', 'Alkalmazás telepítése': 'save', 'Adatok tartós tárolása': 'lock', 'Koppintsd a tempót': 'tap',
+  'Frissítés keresése': 'update', 'Téma váltása': 'theme', 'Alkalmazás telepítése': 'save', 'Adatok tartós tárolása': 'lock', 'Koppintsd a tempót': 'tap',
   'Összes dal': 'back', 'Összes set list': 'back', 'Cím, tempó, ütem szerkesztése': 'pencil', 'Saját hangolás': 'pencil',
 }).map(([key, name]) => [t(key), name]));
 const GLYPHS = { '↑': 'up', '↓': 'down', '✕': 'close', '+': 'plus' };

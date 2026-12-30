@@ -1,3 +1,5 @@
+import { APP_VERSION } from '../version.js';
+import { checkForUpdate } from './update.js';
 import { withIcon } from './icons.js';
 import { t, lang, setLanguage, LANGUAGES } from '../i18n.js';
 import { el } from './dom.js';
@@ -6,6 +8,17 @@ import { createChartsView } from '../features/charts/view.js';
 import { createSetListView } from '../features/setlist/view.js';
 import { createMetronomeView } from '../features/metronome/view.js';
 import { createTunerView } from '../features/tuner/view.js';
+
+// látszik, melyik verzió fut, és kézzel is lehet frissítést keresni
+function versionPanel(button) {
+  const result = el('p', { role: 'status' });
+  return el('div', { className: 'panel glass' },
+    el('p', { textContent: `Cadenzia · ${t('Verzió: {v}', { v: APP_VERSION })}` }),
+    button(t('Frissítés keresése'), async () => {
+      try { if (!(await checkForUpdate())) result.textContent = t('Ez a legújabb verzió.'); }
+      catch { result.textContent = t('Nem sikerült ellenőrizni (nincs internet?).'); }
+    }), result);
+}
 
 export const routes = [
   { id: 'tuner', label: t('Hangoló'), view: createTunerView },
@@ -31,6 +44,7 @@ export const routes = [
         button(t('Adatok tartós tárolása'), async () => { status.textContent = await app.persist(); }),
         status),
       createBackupPanel(app),
+      versionPanel(button),
     ];
   } },
 ];

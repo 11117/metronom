@@ -92,8 +92,7 @@ document.documentElement.lang = lang;
 $('.nav').ariaLabel = t('Fő menü');
 startRouter(routes, (route, param) => {
   leave?.();
-  $('#title').textContent = route.label;
-  document.title = `${route.label} – Zenész`;
+  document.title = `${route.label} – Cadenzia`;
   for (const a of $('.nav').children) {
     if (a.hash === `#/${route.id}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -111,3 +110,11 @@ app.dbReady.then(({ db }) => loadMetronome(db)).catch(() => {
 startUpdates($('#update'));
 // dupla koppintásra sehol ne nagyítson (a CSS touch-action mellett, régebbi böngészőkhöz)
 addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+// iPhone: a billentyűzet bezárása után újraméretezteti a lapot, hogy az alsó menü a helyére ugorjon
+addEventListener('focusout', (e) => {
+  if (!e.target.matches?.('input, textarea, select')) return;
+  setTimeout(() => {
+    if (!document.activeElement?.matches('input, textarea, select')) scrollTo(scrollX, scrollY);
+  }, 100);
+});
