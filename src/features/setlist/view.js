@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createRecord, save, softDelete, list } from '../../db/schema.js';
 import * as metronome from '../../audio/metronome.js';
@@ -12,14 +13,14 @@ const button = (textContent, onclick, className = 'btn') => el('button', { type:
 const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
 const panel = (...children) => el('div', { className: 'panel glass' }, ...children);
 const option = (value, textContent) => el('option', { value, textContent });
-const units = { none: 'folyamatos', bars: 'ütem', min: 'perc' };
+const units = { none: t('folyamatos'), bars: t('ütem'), min: t('perc') };
 
 export function createSetListView(app, listId) {
   const root = el('div');
   const message = el('p', { role: 'status' });
   let store, lists = [], items = [], songs = [], alive = true, keys = null, unsubscribe = null;
 
-  const fail = () => { message.textContent = 'A művelet nem sikerült (helyi adattár).'; };
+  const fail = () => { message.textContent = t('A művelet nem sikerült (helyi adattár).'); };
   const load = async () => {
     const read = (name) => list(store.db, name, store.ctx.workspaceId);
     [lists, items, songs] = await Promise.all([read('setLists'), read('setListItems'), read('songs')]);
@@ -28,8 +29,8 @@ export function createSetListView(app, listId) {
   const refresh = () => load().then(() => alive && draw()).catch(fail);
 
   function overview() {
-    const name = el('input', { placeholder: 'pl. Vasárnapi alkalom', maxLength: 60, required: true });
-    const form = el('form', { className: 'panel glass' }, field('Új set list neve', name), el('button', { className: 'btn', textContent: 'Létrehozás' }));
+    const name = el('input', { placeholder: t('pl. Vasárnapi alkalom'), maxLength: 60, required: true });
+    const form = el('form', { className: 'panel glass' }, field(t('Új set list neve'), name), el('button', { className: 'btn', textContent: t('Létrehozás') }));
     form.onsubmit = async (e) => {
       e.preventDefault();
       if (!name.value.trim()) return;
@@ -38,7 +39,7 @@ export function createSetListView(app, listId) {
         location.hash = `#/setlists/${record.id}`;
       } catch { fail(); }
     };
-    root.replaceChildren(el('h1', { textContent: 'Set listek' }),
+    root.replaceChildren(el('h1', { textContent: t('Set listek') }),
       ...lists.map((l) => el('a', { className: 'row glass', href: `#/setlists/${l.id}`, textContent: l.name })),
       form, message);
   }
@@ -53,7 +54,7 @@ export function createSetListView(app, listId) {
     volume.oninput = () => { setMasterVolume(volume.value / 100); saveMaster(store.db).catch(fail); };
     const rows = el('ol', { className: 'songs' });
 
-    const songTitle = (item) => songs.find((s) => s.id === item.songId)?.title ?? '(törölt dal)';
+    const songTitle = (item) => songs.find((s) => s.id === item.songId)?.title ?? t('(törölt dal)');
     const describe = ({ bpm, meter, duration: d }) => `${bpm} BPM, ${meter}, ${d.unit === 'none' ? units.none : `${d.value} ${units[d.unit]}`}`;
 
     function cue(andStart) {
@@ -77,12 +78,12 @@ export function createSetListView(app, listId) {
       onVersion: (i, chartVersionId) => save(store.db, 'setListItems', { ...items[i], chartVersionId })
         .then((saved) => { items[i] = saved; }, fail),
     }).catch(fail);
-    const sheetButton = button('Kotta megnyitása', openSheet, 'btn wide');
+    const sheetButton = button(t('Kotta megnyitása'), openSheet, 'btn wide');
     function show() {
       const item = items[index];
-      title.textContent = item ? songTitle(item) : 'Még nincs dal';
-      info.textContent = item ? `${index + 1}/${items.length}: ${describe(item)}` : 'Adj hozzá egyet lent.';
-      play.textContent = metronome.isRunning() ? 'Metronóm leállítása' : 'Metronóm indítása';
+      title.textContent = item ? songTitle(item) : t('Még nincs dal');
+      info.textContent = item ? `${index + 1}/${items.length}: ${describe(item)}` : t('Adj hozzá egyet lent.');
+      play.textContent = metronome.isRunning() ? t('Metronóm leállítása') : t('Metronóm indítása');
       play.disabled = !item;
       sheetButton.disabled = !item;
       [...rows.children].forEach((row, i) => row.classList.toggle('current', i === index));
@@ -106,41 +107,41 @@ export function createSetListView(app, listId) {
           if (i < index) positions.set(listId, index - 1);
           refresh();
         }, fail), 'chip')))));
-    rows.querySelectorAll('.chip').forEach((b) => { b.ariaLabel = { '↑': 'Feljebb', '↓': 'Lejjebb', '✕': 'Eltávolítás' }[b.textContent]; });
+    rows.querySelectorAll('.chip').forEach((b) => { b.ariaLabel = { '↑': t('Feljebb'), '↓': t('Lejjebb'), '✕': t('Eltávolítás') }[b.textContent]; });
 
-    const existing = el('select', {}, option('', 'Új dal'), ...songs.map((s) => option(s.id, s.title)));
+    const existing = el('select', {}, option('', t('Új dal')), ...songs.map((s) => option(s.id, s.title)));
     const name = el('input', { maxLength: 100 });
     const bpm = el('input', { type: 'number', min: 30, max: 300, value: 100, required: true });
     const meter = el('select', {}, ...Object.keys(METERS).map((m) => option(m, m)));
     meter.value = '4/4';
-    const unit = el('select', {}, option('none', 'Folyamatos'), option('bars', 'Ütem'), option('min', 'Perc'));
+    const unit = el('select', {}, option('none', t('Folyamatos')), option('bars', t('Ütem')), option('min', t('Perc')));
     const value = el('input', { type: 'number', min: 1, max: 999, value: 4, required: true });
     existing.onchange = () => {
       const song = songs.find((s) => s.id === existing.value);
       name.disabled = Boolean(song);
       if (song) { name.value = song.title; bpm.value = song.bpm ?? 100; meter.value = song.meter ?? '4/4'; } else name.value = '';
     };
-    const form = el('form', {}, field('Dal', existing), field('Cím', name), field('Tempó (BPM)', bpm),
-      field('Ütemmutató', meter), field('Időtartam', unit), field('Hossz (ütem vagy perc)', value),
-      el('button', { className: 'btn', textContent: 'Hozzáadás' }));
+    const form = el('form', {}, field(t('Dal'), existing), field(t('Cím'), name), field(t('Tempó (BPM)'), bpm),
+      field(t('Ütemmutató'), meter), field(t('Időtartam'), unit), field(t('Hossz (ütem vagy perc)'), value),
+      el('button', { className: 'btn', textContent: t('Hozzáadás') }));
     form.onsubmit = async (e) => {
       e.preventDefault();
       try {
         let songId = existing.value;
         if (!songId) {
-          if (!name.value.trim()) { message.textContent = 'Adj címet a dalnak.'; return; }
+          if (!name.value.trim()) { message.textContent = t('Adj címet a dalnak.'); return; }
           songId = (await save(store.db, 'songs', createRecord({ title: name.value.trim(), bpm: Number(bpm.value), meter: meter.value }, store.ctx))).id;
         }
         await save(store.db, 'setListItems', createRecord({
           setListId: listId, songId, chartVersionId: null, position: (items.at(-1)?.position ?? 0) + 1,
           bpm: Number(bpm.value), meter: meter.value, duration: { unit: unit.value, value: Number(value.value) },
         }, store.ctx));
-        message.textContent = 'Hozzáadva.';
+        message.textContent = t('Hozzáadva.');
         refresh();
       } catch { fail(); }
     };
-    const removeList = button('Set list törlése', async () => {
-      if (removeList.textContent !== 'Biztosan törlöd?') { removeList.textContent = 'Biztosan törlöd?'; return; }
+    const removeList = button(t('Set list törlése'), async () => {
+      if (removeList.textContent !== t('Biztosan törlöd?')) { removeList.textContent = t('Biztosan törlöd?'); return; }
       try {
         for (const item of items) await softDelete(store.db, 'setListItems', item);
         await softDelete(store.db, 'setLists', current);
@@ -150,8 +151,8 @@ export function createSetListView(app, listId) {
 
     unsubscribe?.();
     unsubscribe = metronome.subscribe((e) => {
-      beat.textContent = e.type === 'beat' ? `${e.bar + 1}. ütem, ${e.beat + 1}. ütés` : '';
-      if (e.type !== 'beat') play.textContent = metronome.isRunning() ? 'Metronóm leállítása' : 'Metronóm indítása';
+      beat.textContent = e.type === 'beat' ? t('{n}. ütem, {b}. ütés', { n: e.bar + 1, b: e.beat + 1 }) : '';
+      if (e.type !== 'beat') play.textContent = metronome.isRunning() ? t('Metronóm leállítása') : t('Metronóm indítása');
     });
     if (keys) removeEventListener('keydown', keys);
     keys = (e) => { // lábpedálok / lapozók is ezeket küldik
@@ -162,12 +163,12 @@ export function createSetListView(app, listId) {
     addEventListener('keydown', keys);
 
     root.replaceChildren(
-      el('a', { href: '#/setlists', textContent: 'Összes set list' }),
+      el('a', { href: '#/setlists', textContent: t('Összes set list') }),
       el('h1', { textContent: current.name }), el('p', { textContent: totalLabel(items) }),
       el('div', { className: 'split' }, el('div', {}, el('div', { className: 'panel glass dial' }, title, info, beat,
-        el('div', { className: 'stepper' }, button('Előző', () => go(-1), 'btn grow'), button('Következő', () => go(1), 'btn grow')),
-        sheetButton, play, field('Főhangerő', volume))), el('div', {},
-      rows, message, el('details', { className: 'panel glass', open: items.length === 0 }, el('summary', { textContent: 'Dal hozzáadása' }), form),
+        el('div', { className: 'stepper' }, button(t('Előző'), () => go(-1), 'btn grow'), button(t('Következő'), () => go(1), 'btn grow')),
+        sheetButton, play, field(t('Főhangerő'), volume))), el('div', {},
+      rows, message, el('details', { className: 'panel glass', open: items.length === 0 }, el('summary', { textContent: t('Dal hozzáadása') }), form),
       removeList)));
     show();
   }
