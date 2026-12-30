@@ -203,4 +203,27 @@ A PDF nem jeleníthető meg.|The PDF cannot be displayed.|PDF kann nicht angezei
 2 oldal|2 pages|2 Seiten|2 pages|2 strony|2 pagine|2 strany|2 páginas
 Elrejtés|Hide bars|Ausblenden|Masquer|Ukryj|Nascondi|Skryť|Ocultar
 Sávok|Show bars|Leisten|Barres|Paski|Barre|Lišty|Barras
+Megosztás|Share|Teilen|Partager|Udostępnij|Condividi|Zdieľať|Compartir
+Set list megosztása|Share set list|Setliste teilen|Partager la liste|Udostępnij setlistę|Condividi scaletta|Zdieľať setlist|Compartir repertorio
+Set list ebből|Set list from these|Setliste daraus|Créer une liste|Setlista z nich|Crea scaletta|Setlist z nich|Crear repertorio
+Az új set list neve|Name of the new set list|Name der neuen Setliste|Nom de la nouvelle liste|Nazwa nowej setlisty|Nome della nuova scaletta|Názov nového setlistu|Nombre del nuevo repertorio
+Adj nevet a set listnek.|Name the set list.|Gib der Setliste einen Namen.|Donnez un nom à la liste.|Nazwij setlistę.|Dai un nome alla scaletta.|Pomenujte setlist.|Pon nombre al repertorio.
+{n} kijelölve|{n} selected|{n} ausgewählt|{n} sélectionnés|Zaznaczono: {n}|{n} selezionati|Vybrané: {n}|{n} seleccionados
+Mind kijelölése|Select all|Alle auswählen|Tout sélectionner|Zaznacz wszystko|Seleziona tutto|Vybrať všetko|Seleccionar todo
+Kijelölés|Select|Auswählen|Sélectionner|Zaznacz|Seleziona|Vybrať|Seleccionar
+A PDF kották nem férnek bele linkbe: küldd el fájlként (lent).|PDF charts do not fit in a link: send them as a file (below).|PDF-Noten passen nicht in einen Link: sende sie als Datei (unten).|Les PDF ne tiennent pas dans un lien : envoyez un fichier (ci-dessous).|Nuty PDF nie mieszczą się w linku: wyślij je jako plik (niżej).|I PDF non entrano in un link: inviali come file (sotto).|PDF sa do odkazu nezmestia: pošlite ich ako súbor (nižšie).|Los PDF no caben en un enlace: envíalos como archivo (abajo).
+Ez túl nagy QR-kódhoz. Küldd linkként vagy fájlként.|Too large for a QR code. Send a link or a file.|Zu groß für einen QR-Code. Sende Link oder Datei.|Trop grand pour un QR code. Envoyez un lien ou un fichier.|Za duże na kod QR. Wyślij link lub plik.|Troppo grande per un codice QR. Invia link o file.|Príliš veľké na QR kód. Pošlite odkaz alebo súbor.|Demasiado grande para un QR. Envía enlace o archivo.
+Link másolása|Copy link|Link kopieren|Copier le lien|Kopiuj link|Copia link|Kopírovať odkaz|Copiar enlace
+Link a vágólapon.|Link copied.|Link kopiert.|Lien copié.|Skopiowano link.|Link copiato.|Odkaz skopírovaný.|Enlace copiado.
+Jelöld ki és másold a linket.|Select and copy the link.|Link markieren und kopieren.|Sélectionnez et copiez le lien.|Zaznacz i skopiuj link.|Seleziona e copia il link.|Označte a skopírujte odkaz.|Selecciona y copia el enlace.
+Link küldése|Send link|Link senden|Envoyer le lien|Wyślij link|Invia link|Poslať odkaz|Enviar enlace
+Fájl mentése|Save file|Datei speichern|Enregistrer le fichier|Zapisz plik|Salva file|Uložiť súbor|Guardar archivo
+Fájl küldése|Send file|Datei senden|Envoyer le fichier|Wyślij plik|Invia file|Poslať súbor|Enviar archivo
+A megosztás nem sikerült.|Sharing failed.|Teilen fehlgeschlagen.|Le partage a échoué.|Udostępnianie nie powiodło się.|Condivisione non riuscita.|Zdieľanie zlyhalo.|No se pudo compartir.
+Megosztott anyag fogadása|Receive shared items|Geteiltes empfangen|Recevoir un partage|Odbierz udostępnione|Ricevi condivisione|Prijať zdieľané|Recibir compartido
+A link hibás vagy hiányos.|The link is invalid or incomplete.|Der Link ist ungültig oder unvollständig.|Lien invalide ou incomplet.|Link jest błędny lub niepełny.|Link errato o incompleto.|Odkaz je chybný alebo neúplný.|El enlace es inválido o incompleto.
+A fájl nem olvasható megosztásként.|The file is not a valid share.|Die Datei ist keine gültige Freigabe.|Ce fichier n’est pas un partage valide.|Plik nie jest prawidłowym udostępnieniem.|Il file non è una condivisione valida.|Súbor nie je platné zdieľanie.|El archivo no es un envío válido.
+Ide illeszd be a kapott linket|Paste the received link here|Erhaltenen Link hier einfügen|Collez ici le lien reçu|Wklej tu otrzymany link|Incolla qui il link ricevuto|Sem vložte prijatý odkaz|Pega aquí el enlace recibido
+Link megnyitása|Open link|Link öffnen|Ouvrir le lien|Otwórz link|Apri link|Otvoriť odkaz|Abrir enlace
+vagy a kapott fájl|or the received file|oder die erhaltene Datei|ou le fichier reçu|lub otrzymany plik|o il file ricevuto|alebo prijatý súbor|o el archivo recibido
 `;

@@ -61,3 +61,39 @@ export const indexPdfs = (store) => inOrder(async () => {
   }
   return true;
 });
+
+// dalok törlése a kottáikkal, jegyzeteikkel és set list-bejegyzéseikkel együtt
+export const deleteSongs = (store, ids) => inOrder(async () => {
+  const gone = new Set(ids);
+  const versions = (await read(store, 'chartVersions')).filter((v) => gone.has(v.songId));
+  const versionIds = new Set(versions.map((v) => v.id));
+  const linked = [
+    ...(await read(store, 'annotations')).filter((a) => versionIds.has(a.chartVersionId)).map((r) => ['annotations', r]),
+    ...(await read(store, 'setListItems')).filter((i) => gone.has(i.songId)).map((r) => ['setListItems', r]),
+    ...versions.map((r) => ['chartVersions', r]),
+    ...(await read(store, 'songs')).filter((s) => gone.has(s.id)).map((r) => ['songs', r]),
+  ];
+  for (const [name, record] of linked) await softDelete(store.db, name, record);
+});
+
+export const deleteLists = (store, ids) => inOrder(async () => {
+  for (const item of (await read(store, 'setListItems')).filter((i) => ids.includes(i.setListId))) await softDelete(store.db, 'setListItems', item);
+  for (const l of (await read(store, 'setLists')).filter((x) => ids.includes(x.id))) await softDelete(store.db, 'setLists', l);
+});
+
+// entries: { songId, és opcionálisan egy meglévő bejegyzés beállításai }
+export const createList = (store, name, entries) => inOrder(async () => {
+  const songs = await read(store, 'songs');
+  const record = await save(store.db, 'setLists', createRecord({ name: name.slice(0, 60) }, store.ctx));
+  let position = 0;
+  for (const e of entries) {
+    const song = songs.find((s) => s.id === e.songId);
+    if (!song) continue;
+    await save(store.db, 'setListItems', createRecord({
+      setListId: record.id, songId: song.id, chartVersionId: e.chartVersionId ?? null, position: ++position,
+      bpm: e.bpm ?? song.bpm ?? 100, meter: e.meter ?? song.meter ?? '4/4', accent: (e.accent ?? song.accent) !== false,
+      duration: e.duration ?? { unit: 'none', value: 4 },
+    }, store.ctx));
+  }
+  return record;
+});

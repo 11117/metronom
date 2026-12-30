@@ -8,7 +8,9 @@ import { saveMaster } from '../metronome/store.js';
 import { totalLabel } from './model.js';
 import { openViewer } from '../viewer/viewer.js';
 import { createSongPicker } from './picker.js';
-import { listItems, swapItems, removeItem } from './library.js';
+import { listItems, swapItems, removeItem, deleteLists, createList, read as readAll } from './library.js';
+import { createSelection } from '../select/select.js';
+import { openShare, receivePanel } from '../share/dialog.js';
 
 const positions = new Map(); // listánként az aktuális dal
 const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
@@ -18,6 +20,7 @@ const units = { none: t('folyamatos'), bars: t('ütem'), min: t('perc') };
 
 export function createSetListView(app, listId) {
   const root = el('div');
+  const selection = createSelection();
   const message = el('p', { role: 'status' });
   let store, lists = [], items = [], songs = [], alive = true, keys = null, unsubscribe = null;
   let adding = null, picker = null; // a hozzáadó panel nyitva marad újrarajzoláskor
@@ -40,9 +43,23 @@ export function createSetListView(app, listId) {
         location.hash = `#/setlists/${record.id}`;
       } catch { fail(); }
     };
-    root.replaceChildren(el('h1', { textContent: t('Set listek') }),
-      ...lists.map((l) => el('a', { className: 'row glass', href: `#/setlists/${l.id}`, textContent: l.name })),
-      form, message);
+    // a kijelölt listák dalai, listánként sorrendben
+    const contents = async (ids) => {
+      const all = (await readAll(store, 'setListItems')).sort((a, b) => a.position - b.position);
+      return ids.map((id) => ({ name: lists.find((l) => l.id === id).name, items: all.filter((i) => i.setListId === id) }));
+    };
+    selection.reset(lists.map((l) => l.id), {
+      remove: async (ids) => { await deleteLists(store, ids); await refresh(); },
+      createList: async (newName, ids) => {
+        const entries = (await contents(ids)).flatMap((l) => l.items);
+        location.hash = `#/setlists/${(await createList(store, newName, entries)).id}`;
+      },
+      share: (ids) => contents(ids).then((chosen) => openShare(store, { lists: chosen }), fail),
+    });
+    root.replaceChildren(el('h1', { textContent: t('Set listek') }), selection.bar,
+      ...lists.map((l) => el('div', { className: 'pick' }, selection.box(l.id, l.name),
+        el('a', { className: 'row glass', href: `#/setlists/${l.id}`, textContent: l.name }))),
+      form, receivePanel(store), message);
   }
 
   function detail(current) {
@@ -103,8 +120,15 @@ export function createSetListView(app, listId) {
       } catch { fail(); }
       refresh();
     }
+    const chosenItems = (ids) => items.filter((i) => ids.includes(i.id));
+    selection.reset(items.map((i) => i.id), {
+      removeText: t('Eltávolítás'),
+      remove: async (ids) => { for (const item of chosenItems(ids)) await removeItem(store, item); await refresh(); },
+      createList: async (newName, ids) => { location.hash = `#/setlists/${(await createList(store, newName, chosenItems(ids))).id}`; },
+      share: (ids) => openShare(store, { lists: [{ name: current.name, items: chosenItems(ids) }] }),
+    });
     rows.append(...items.map((item, i) => el('li', { className: 'glass' },
-      button(songTitle(item), () => go(i - index), 'link'), el('small', { textContent: describe(item) }),
+      el('div', { className: 'pick' }, selection.box(item.id, songTitle(item)), button(songTitle(item), () => go(i - index), 'link')), el('small', { textContent: describe(item) }),
       el('span', {},
         button('↑', () => move(i, -1), 'chip'), button('↓', () => move(i, 1), 'chip'),
         button('✕', () => removeItem(store, item).then(() => {
@@ -146,7 +170,8 @@ export function createSetListView(app, listId) {
         el('div', { className: 'stepper' }, setLabel(button('', () => go(-1), 'btn grow'), 'previous', t('Előző')),
           setLabel(button('', () => go(1), 'btn grow'), 'next', t('Következő'), true)),
         sheetButton, play, field(t('Főhangerő'), volume))), el('div', {},
-      rows, message, addPanel,
+      selection.bar, rows, message, addPanel,
+      button(t('Set list megosztása'), () => openShare(store, { lists: [{ name: current.name, items }] }), 'btn wide'),
       removeList)));
     show();
   }

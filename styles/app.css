@@ -158,3 +158,16 @@ a.with-icon { gap: 6px; }
 .tool.reveal { top: calc(6px + env(safe-area-inset-top)); right: 8px; }
 .bar.head strong { min-width: 0; }
 .bar.head select { flex: 0 1 auto; min-width: 0; }
+.pick { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pick > a, .pick > .link { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pickbox { display: grid; place-items: center; min-width: var(--touch); min-height: var(--touch); flex: none; cursor: pointer; margin-bottom: 0; }
+.pickbox input { width: 24px; height: 24px; min-height: 0; accent-color: var(--brass); }
+.pick > .row { margin-bottom: 8px; }
+.selection .chips { margin-bottom: 0; }
+.songs .pick span { display: block; }
+.sheet { width: min(440px, calc(100vw - 24px)); max-height: 90dvh; overflow-y: auto; padding: 20px; border-radius: 24px; color: var(--ink); background: var(--surface); }
+.sheet::backdrop { background: rgb(0 0 0 / .55); }
+.sheet input { margin-bottom: 8px; }
+.sheet .btn { margin: 4px 6px 4px 0; }
+.qr { display: block; width: 100%; max-width: 340px; margin: 0 auto 12px; background: #fff; fill: #000; border-radius: 8px; shape-rendering: crispEdges; }
+.warn { font-weight: 650; color: var(--brass); }

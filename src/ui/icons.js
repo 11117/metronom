@@ -31,6 +31,8 @@ const PATHS = {
   lock: 'M7 10V8a5 5 0 0 1 10 0v2h2v11H5V10zm2.500 0h5V8a2.500 2.500 0 0 0-5 0z',
   tap: 'M10 3.500a2 2 0 0 1 4 0V11l5 1.500v4L17 21h-7l-5-6.500L6.500 13 10 15z',
   mic: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-5.800 6.900V21h-2.400v-3.100A7 7 0 0 1 5 11z',
+  share: 'M17 3a3 3 0 1 1-2.300 4.900L9.900 10.700a3 3 0 0 1 0 2.600l4.800 2.800a3 3 0 1 1-1 1.700l-4.900-2.900a3 3 0 1 1 0-5.800l4.900-2.900A3 3 0 0 1 17 3z',
+  copy: 'M8 3h12v14H8zM4 7h2.500v11.500H16V21H4z',
   pause: 'M9 5h6v2H9zM7 11h10v2H7zM9 17h6v2H9z',
 };
 
@@ -70,6 +72,8 @@ const BY_TEXT = new Map(Object.entries({
   'Set list törlése': 'trash', 'Profil törlése': 'trash', 'Profil mentése': 'save', 'Szünet': 'pause',
   'Kotta megnyitása': 'music', 'Megnyitás nagyban / jegyzetelés': 'open', 'PDF mentése / megnyitása': 'open',
   'Biztonsági mentés letöltése': 'save', 'Mentés visszatöltése': 'upload', 'Kották importálása (ChordPro, PDF, terv JSON)': 'upload',
+  'Megosztás': 'share', 'Set list megosztása': 'share', 'Link küldése': 'share', 'Fájl küldése': 'share', 'Link másolása': 'copy',
+  'Fájl mentése': 'save', 'Link megnyitása': 'open', 'Megosztott anyag fogadása': 'upload', 'Set list ebből': 'list', 'Eltávolítás': 'trash',
   'Téma váltása': 'theme', 'Alkalmazás telepítése': 'save', 'Adatok tartós tárolása': 'lock', 'Koppintsd a tempót': 'tap',
   'Összes dal': 'back', 'Összes set list': 'back', 'Cím, tempó, ütem szerkesztése': 'pencil', 'Saját hangolás': 'pencil',
 }).map(([key, name]) => [t(key), name]));

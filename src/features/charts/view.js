@@ -6,7 +6,9 @@ import { LETTERS, parseStaff, renderStaff } from './staff.js';
 import { renderChart } from './render.js';
 import { openViewer } from '../viewer/viewer.js';
 import { songFields } from './tempo.js';
-import { updateSong } from '../setlist/library.js';
+import { updateSong, deleteSongs, createList } from '../setlist/library.js';
+import { createSelection } from '../select/select.js';
+import { openShare } from '../share/dialog.js';
 import { importControl } from '../../import/control.js';
 
 const FORMATS = { text: t('Szöveg'), chordpro: t('Akkordkotta'), pdf: 'PDF', staff: t('5 vonalas kotta') };
@@ -16,6 +18,7 @@ const select = (entries) => el('select', {}, ...entries.map(([value, textContent
 
 export function createChartsView(app, songId) {
   const root = el('div');
+  const selection = createSelection();
   const status = el('p', { role: 'status' });
   let store, song, songs = [], versions = [], current = null, timer = 0, queue = Promise.resolve(), alive = true, detailsOpen = false, importer = null; // megmarad újrarajzoláskor, hogy az üzenet látszódjon
   const fail = () => { status.textContent = t('A mentés vagy betöltés nem sikerült.'); };
@@ -87,8 +90,14 @@ export function createChartsView(app, songId) {
       if (!title.value.trim()) return;
       try { location.hash = `#/charts/${(await create('songs', { title: title.value.trim() })).id}`; } catch { fail(); }
     };
-    root.replaceChildren(el('h1', { textContent: t('Kották') }),
-      ...songs.map((s) => el('a', { className: 'row glass', href: `#/charts/${s.id}`, textContent: s.title })),
+    selection.reset(songs.map((s) => s.id), {
+      remove: async (ids) => { await deleteSongs(store, ids); await loadAll(); },
+      createList: async (name, ids) => { location.hash = `#/setlists/${(await createList(store, name, ids.map((songId) => ({ songId })))).id}`; },
+      share: (ids) => openShare(store, { songIds: ids }),
+    });
+    root.replaceChildren(el('h1', { textContent: t('Kották') }), selection.bar,
+      ...songs.map((s) => el('div', { className: 'pick' }, selection.box(s.id, s.title),
+        el('a', { className: 'row glass', href: `#/charts/${s.id}`, textContent: s.title }))),
       el('div', { className: 'panel glass' }, importer ??= importControl(store, null, () => loadAll().catch(fail))), form, status);
   }
 
@@ -139,15 +148,7 @@ export function createChartsView(app, songId) {
       if (removeSong.textContent !== t('Biztosan törlöd?')) { removeSong.textContent = t('Biztosan törlöd?'); return; }
       try {
         await flush();
-        const read = (name) => list(store.db, name, store.ctx.workspaceId);
-        const ids = new Set(versions.map((v) => v.id));
-        const linked = [
-          ...(await read('annotations')).filter((a) => ids.has(a.chartVersionId)).map((r) => ['annotations', r]),
-          ...(await read('setListItems')).filter((i) => i.songId === songId).map((r) => ['setListItems', r]),
-          ...versions.map((r) => ['chartVersions', r]),
-          ['songs', song],
-        ];
-        for (const [name, record] of linked) await softDelete(store.db, name, record);
+        await deleteSongs(store, [songId]);
         location.hash = '#/charts';
       } catch { fail(); }
     }, 'btn ghost');

@@ -5,6 +5,7 @@ import { el } from './ui/dom.js';
 import { openDatabase, ensureDefaults } from './db/schema.js';
 
 import { startUpdates } from './ui/update.js';
+import { receiveLink } from './features/share/dialog.js';
 import { loadMetronome } from './features/metronome/store.js';
 
 const $ = (s) => document.querySelector(s);
@@ -101,7 +102,7 @@ startRouter(routes, (route, param) => {
   leave = view.leave ?? null;
   $('#view').replaceChildren(...(view.nodes ?? view));
   scrollTo(0, 0);
-});
+}, (link) => app.dbReady.then((store) => receiveLink(store, link, () => dispatchEvent(new HashChangeEvent('hashchange')))));
 
 app.dbReady.then(({ db }) => loadMetronome(db)).catch(() => {
   app.dbError = t('A helyi adattár nem érhető el (például privát módban).');

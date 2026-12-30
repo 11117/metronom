@@ -4,6 +4,8 @@ import { createRecord, list } from '../db/schema.js';
 import { parseChordPro } from '../features/charts/chordpro.js';
 import { extractText } from '../features/charts/pdf.js';
 import { METERS } from '../audio/meter.js';
+import { validate } from '../features/share/codec.js';
+import { toRecords, saveRecords } from '../features/share/data.js';
 
 const empty = () => ({ songs: [], chartVersions: [], setLists: [], setListItems: [], blobs: [], warnings: [] });
 const baseName = (file) => file.name.replace(/\.[^.]+$/, '');
@@ -32,6 +34,7 @@ class ChordProImporter extends Base {
 class PlanJsonImporter extends Base {
   async parse(file) {
     const plan = JSON.parse(await file.text());
+    if (plan?.zenesz) return { ...empty(), shared: toRecords(validate(plan), this.ctx) };
     if (typeof plan?.name !== 'string' || !Array.isArray(plan.songs) || !plan.songs.every((s) => typeof s?.title === 'string')) {
       throw new Error(t('ismeretlen JSON szerkezet'));
     }
@@ -58,16 +61,20 @@ class PdfImporter extends Base {
 export async function importFiles(db, ctx, files, { listId } = {}) {
   const adapters = [new ChordProImporter(ctx, /\.(cho|crd|chopro|chordpro|pro|txt)$/i), new PlanJsonImporter(ctx, /\.json$/i), new PdfImporter(ctx, /\.pdf$/i)];
   const total = empty();
+  const shared = [];
   for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name, 'hu', { numeric: true }))) {
     try {
       const adapter = adapters.find((a) => a.canHandle(file));
       if (!adapter) throw new Error(t('nem támogatott fájltípus'));
       if (file.size > 20e6) throw new Error(t('20 MB-nál nagyobb'));
       const part = await adapter.parse(file);
-      for (const key of Object.keys(total)) total[key].push(...part[key]);
+      if (part.shared) { // megosztásfájl: a saját listáival és beállításaival együtt kerül be
+        await saveRecords(db, part.shared);
+        shared.push(...part.shared.songs);
+      } else for (const key of Object.keys(total)) total[key].push(...part[key]);
     } catch (e) { total.warnings.push(`${file.name}: ${e.message}`); }
   }
-  if (!total.songs.length) return total;
+  if (!total.songs.length) return { ...total, songs: shared };
   let target = listId, last = 0;
   if (listId === undefined || (listId === null && total.setLists.length)) { // a terv JSON saját listát hoz
     total.setLists = [total.setLists[0] ?? createRecord({ name: `${t('Import')} ${new Date().toLocaleDateString(lang)}` }, ctx)];
@@ -78,12 +85,7 @@ export async function importFiles(db, ctx, files, { listId } = {}) {
   }
   if (target) total.setListItems = total.songs.map((song, i) => createRecord({ setListId: target, songId: song.id, chartVersionId: null,
     position: last + i + 1, bpm: song.bpm, meter: song.meter, duration: { unit: 'none', value: 4 } }, ctx));
-  const stores = ['songs', 'chartVersions', 'setLists', 'setListItems', 'blobs'];
-  await new Promise((res, rej) => {
-    const tx = db.transaction(stores, 'readwrite');
-    tx.oncomplete = res;
-    tx.onabort = () => rej(tx.error);
-    for (const store of stores) for (const row of total[store]) tx.objectStore(store).add(row);
-  });
+  await saveRecords(db, total);
+  total.songs.push(...shared);
   return total;
 }
