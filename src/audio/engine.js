@@ -3,6 +3,9 @@ import { detectPitch, FRAME_SIZE } from './pitch.js';
 import { describePitch } from './notes.js';
 import { createStabilizer } from './stability.js';
 
+let listening = 0; // hány mikrofon van nyitva
+export const isListening = () => listening > 0;
+
 export function createTunerEngine({ onReading, onStop = () => {} }) {
   const options = { a4: 440, transposition: 'C' };
   const stabilizer = createStabilizer();
@@ -15,6 +18,7 @@ export function createTunerEngine({ onReading, onStop = () => {} }) {
     mic = null;
     stabilizer.reset();
     if (!current) return;
+    listening--;
     current.close();
     onStop();
   }
@@ -24,6 +28,7 @@ export function createTunerEngine({ onReading, onStop = () => {} }) {
     const opened = await openMic(FRAME_SIZE, stop);
     if (mine !== generation) { await opened.close(); return null; } // közben leállították
     mic = opened;
+    listening++;
     const frame = new Float32Array(FRAME_SIZE);
     let silent = 0;
     timer = setInterval(() => {

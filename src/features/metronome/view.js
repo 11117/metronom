@@ -1,5 +1,6 @@
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
+import { setLabel } from '../../ui/icons.js';
 import * as metronome from '../../audio/metronome.js';
 import { METERS, beatsPerBar, beatAt } from '../../audio/meter.js';
 import { SOUNDS } from '../../audio/clicks.js';
@@ -49,7 +50,8 @@ export function createMetronomeView(app) {
     accent.checked = s.accent;
     dots.classList.toggle('flat', !s.accent);
     own.value = Math.round(s.volume * 100); master.value = Math.round(getMasterVolume() * 100);
-    toggle.textContent = metronome.isRunning() ? t('Leállítás') : t('Indítás');
+    const on = metronome.isRunning();
+    setLabel(toggle, on ? 'stop' : 'play', on ? t('Leállítás') : t('Indítás'));
     if (dots.children.length !== beatsPerBar(s.meter) || dots.dataset.meter !== s.meter) {
       dots.dataset.meter = s.meter;
       dots.replaceChildren(...Array.from({ length: beatsPerBar(s.meter) }, (_, i) =>

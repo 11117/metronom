@@ -1,5 +1,6 @@
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
+import { setLabel } from '../../ui/icons.js';
 import { createRecord, save, softDelete, list } from '../../db/schema.js';
 import * as metronome from '../../audio/metronome.js';
 import { setMasterVolume, getMasterVolume } from '../../audio/output.js';
@@ -53,6 +54,10 @@ export function createSetListView(app, listId) {
     const volume = el('input', { type: 'range', min: 0, max: 100, value: Math.round(getMasterVolume() * 100) });
     volume.oninput = () => { setMasterVolume(volume.value / 100); saveMaster(store.db).catch(fail); };
     const rows = el('ol', { className: 'songs' });
+    const playLabel = () => {
+      const on = metronome.isRunning();
+      setLabel(play, on ? 'stop' : 'play', on ? t('Metronóm leállítása') : t('Metronóm indítása'));
+    };
 
     const songTitle = (item) => songs.find((s) => s.id === item.songId)?.title ?? t('(törölt dal)');
     const describe = ({ bpm, meter, duration: d }) => `${bpm} BPM, ${meter}, ${d.unit === 'none' ? units.none : `${d.value} ${units[d.unit]}`}`;
@@ -83,7 +88,7 @@ export function createSetListView(app, listId) {
       const item = items[index];
       title.textContent = item ? songTitle(item) : t('Még nincs dal');
       info.textContent = item ? `${index + 1}/${items.length}: ${describe(item)}` : t('Adj hozzá egyet lent.');
-      play.textContent = metronome.isRunning() ? t('Metronóm leállítása') : t('Metronóm indítása');
+      playLabel();
       play.disabled = !item;
       sheetButton.disabled = !item;
       [...rows.children].forEach((row, i) => row.classList.toggle('current', i === index));
@@ -124,7 +129,7 @@ export function createSetListView(app, listId) {
     unsubscribe?.();
     unsubscribe = metronome.subscribe((e) => {
       beat.textContent = e.type === 'beat' ? t('{n}. ütem, {b}. ütés', { n: e.bar + 1, b: e.beat + 1 }) : '';
-      if (e.type !== 'beat') play.textContent = metronome.isRunning() ? t('Metronóm leállítása') : t('Metronóm indítása');
+      if (e.type !== 'beat') playLabel();
     });
     if (keys) removeEventListener('keydown', keys);
     keys = (e) => { // lábpedálok / lapozók is ezeket küldik
@@ -138,7 +143,8 @@ export function createSetListView(app, listId) {
       el('a', { href: '#/setlists', textContent: t('Összes set list') }),
       el('h1', { textContent: current.name }), el('p', { textContent: totalLabel(items) }),
       el('div', { className: 'split' }, el('div', {}, el('div', { className: 'panel glass dial' }, title, info, beat,
-        el('div', { className: 'stepper' }, button(t('Előző'), () => go(-1), 'btn grow'), button(t('Következő'), () => go(1), 'btn grow')),
+        el('div', { className: 'stepper' }, setLabel(button('', () => go(-1), 'btn grow'), 'previous', t('Előző')),
+          setLabel(button('', () => go(1), 'btn grow'), 'next', t('Következő'), true)),
         sheetButton, play, field(t('Főhangerő'), volume))), el('div', {},
       rows, message, addPanel,
       removeList)));

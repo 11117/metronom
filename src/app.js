@@ -4,6 +4,7 @@ import { routes } from './ui/views.js';
 import { el } from './ui/dom.js';
 import { openDatabase, ensureDefaults } from './db/schema.js';
 
+import { startUpdates } from './ui/update.js';
 import { loadMetronome } from './features/metronome/store.js';
 
 const $ = (s) => document.querySelector(s);
@@ -87,7 +88,6 @@ $('#lang').onclick = () => {
   else location.hash = '#/settings/language';
 };
 document.documentElement.lang = lang;
-$('#update').textContent = t('Frissítés');
 $('.nav').ariaLabel = t('Fő menü');
 startRouter(routes, (route, param) => {
   leave?.();
@@ -107,21 +107,4 @@ app.dbReady.then(({ db }) => loadMetronome(db)).catch(() => {
   app.dbError = t('A helyi adattár nem érhető el (például privát módban).');
 });
 
-if ('serviceWorker' in navigator) {
-  let reloadRequested = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadRequested) location.reload(); });
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const offer = (worker) => {
-      const button = $('#update');
-      button.hidden = false;
-      button.onclick = () => { reloadRequested = true; worker.postMessage('skipWaiting'); };
-    };
-    if (reg.waiting) offer(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const worker = reg.installing;
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
-      });
-    });
-  }).catch((e) => console.warn('Service Worker:', e));
-}
+startUpdates($('#update'));

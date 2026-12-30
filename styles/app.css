@@ -130,3 +130,12 @@ summary { min-height: var(--touch); display: flex; align-items: center; cursor: 
 .queue li.current .link { color: var(--brass); }
 .pdf canvas { display: block; width: 100%; height: auto; background: #fff; margin-bottom: 12px; }
 .page > div > .pdf { margin: -32px; }
+.with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.wide.with-icon { display: flex; }
+.ico { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.player .transport { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; width: 100%; max-width: 520px; }
+.transport .tool { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px; border-radius: 18px; font-size: .8rem; }
+.transport .ico { order: -1; width: 24px; height: 24px; }
+#update { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom)); margin: 0; white-space: nowrap; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+#update:active { transform: translateX(-50%) scale(.97); }
+@media (min-width: 840px) { #update { bottom: 24px; } }

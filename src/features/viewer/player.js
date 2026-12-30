@@ -1,5 +1,6 @@
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
+import { setLabel } from '../../ui/icons.js';
 import * as metronome from '../../audio/metronome.js';
 import { beatsPerBar, beatAt } from '../../audio/meter.js';
 import { SOUNDS } from '../../audio/clicks.js';
@@ -20,12 +21,13 @@ export function createPlayer(store, listId, { step, jump, changed }) {
   const fail = () => { status.textContent = t('A művelet nem sikerült (helyi adattár).'); };
   const drawer = el('div', { className: 'drawer', hidden: true });
   const dots = el('div', { className: 'beats', ariaHidden: 'true' });
-  const previous = button(t('Előző'), () => step(-1));
-  const next = button(t('Következő'), () => step(1));
+  const previous = setLabel(button('', () => step(-1)), 'previous', t('Előző'));
+  const next = setLabel(button('', () => step(1)), 'next', t('Következő'), true);
   const play = button('', () => (metronome.isRunning() ? metronome.stop() : metronome.start()));
   const tempoButton = button('', () => toggle('tempo'));
   const listButton = button(t('Set list'), () => toggle('list'));
-  const footer = el('div', { className: 'bar player' }, dots, previous, play, tempoButton, listButton, next);
+  const footer = el('div', { className: 'bar player' }, dots,
+    el('div', { className: 'transport' }, previous, play, next), tempoButton, listButton);
 
   const values = (entry) => {
     const source = entry.item ?? entry.song ?? {};
@@ -34,7 +36,8 @@ export function createPlayer(store, listId, { step, jump, changed }) {
 
   function label() {
     const { bpm, meter } = metronome.settings;
-    play.textContent = metronome.isRunning() ? t('Metronóm ki') : t('Metronóm be');
+    const on = metronome.isRunning();
+    setLabel(play, on ? 'stop' : 'play', on ? t('Metronóm ki') : t('Metronóm be'));
     tempoButton.textContent = `${bpm} BPM, ${meter}`;
     const count = beatsPerBar(meter);
     if (dots.children.length !== count || dots.dataset.meter !== meter) {
