@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  --bg: #0a0b12; --surface: #171925; --glass: rgb(28 30 46 / .6); --soft: rgb(255 255 255 / .07);
+  --ink: #f5f6fb; --muted: #9a9fb8; --line: rgb(255 255 255 / .09);
+  --brass: #ff8a63; --grad: linear-gradient(135deg, #ff9a4d, #ff4f7e); --on-brass: #1b0710; --tune: #38e8b0;
+  --glow1: rgb(255 79 126 / .22); --glow2: rgb(92 104 255 / .24);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --r-s: 14px; --r-l: 28px; --gap: 18px; --touch: 48px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f3f8; --surface: #fff; --glass: rgb(255 255 255 / .68); --soft: rgb(20 20 50 / .06);
+  --ink: #15162a; --muted: #5c5f78; --line: rgb(20 20 50 / .1);
+  --brass: #c2305a; --grad: linear-gradient(135deg, #e8661f, #d42a62); --on-brass: #fff; --tune: #05875f;
+  --glow1: rgb(255 120 150 / .25); --glow2: rgb(120 140 255 / .22);
+}
