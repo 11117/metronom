@@ -1,3 +1,4 @@
+import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createRecord, save, list } from '../../db/schema.js';
 import { renderChart } from '../charts/render.js';
@@ -5,7 +6,7 @@ import * as metronome from '../../audio/metronome.js';
 import { contentHash, eraseAt } from './strokes.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const COLORS = [['#e5484d', 'Piros'], ['#2563eb', 'Kék'], ['#16803c', 'Zöld'], ['#111111', 'Fekete']];
+const COLORS = [['#e5484d', t('Piros')], ['#2563eb', t('Kék')], ['#16803c', t('Zöld')], ['#111111', t('Fekete')]];
 let queue = Promise.resolve();
 
 // entries: [{ title, songId, versionId }]
@@ -15,7 +16,7 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
 
   const title = el('strong', {});
   const status = el('span', { role: 'status' });
-  const select = el('select', { ariaLabel: 'Verzió', onchange: () => load(select.value) });
+  const select = el('select', { ariaLabel: t('Verzió'), onchange: () => load(select.value) });
   const page = el('div', { className: 'page' });
   const ink = document.createElementNS(NS, 'svg');
   ink.classList.add('ink');
@@ -29,20 +30,20 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     rubber.ariaPressed = String(mode === 'erase');
     ink.classList.toggle('active', mode !== 'view');
   };
-  const pen = button('Rajz', () => setMode('draw'));
-  const rubber = button('Radír', () => setMode('erase'));
-  const colors = el('select', { ariaLabel: 'Toll színe', onchange: () => { color = colors.value; } },
+  const pen = button(t('Rajz'), () => setMode('draw'));
+  const rubber = button(t('Radír'), () => setMode('erase'));
+  const colors = el('select', { ariaLabel: t('Toll színe'), onchange: () => { color = colors.value; } },
     ...COLORS.map(([value, textContent]) => el('option', { value, textContent })));
   const beat = button('', () => (metronome.isRunning() ? metronome.stop() : metronome.start()));
-  const label = () => { beat.textContent = metronome.isRunning() ? 'Metronóm ki' : 'Metronóm be'; };
+  const label = () => { beat.textContent = metronome.isRunning() ? t('Metronóm ki') : t('Metronóm be'); };
 
   const dialog = el('dialog', { className: 'viewer' },
-    el('div', { className: 'bar' }, button('Bezárás', () => dialog.close()), title, select),
+    el('div', { className: 'bar' }, button(t('Bezárás'), () => dialog.close()), title, select),
     el('div', { className: 'bar' }, button('−', () => scale(zoom / 1.2)), button('+', () => scale(zoom * 1.2)),
-      button('Illesztés', () => fit()), pen, rubber, colors,
-      button('Visszavonás', () => { if (note?.strokes.length) { note.strokes.pop(); paint(); persist(); } }), beat, status),
+      button(t('Illesztés'), () => fit()), pen, rubber, colors,
+      button(t('Visszavonás'), () => { if (note?.strokes.length) { note.strokes.pop(); paint(); persist(); } }), beat, status),
     scroller);
-  if (entries.length > 1) dialog.append(el('div', { className: 'bar' }, button('Előző dal', () => step(-1)), button('Következő dal', () => step(1))));
+  if (entries.length > 1) dialog.append(el('div', { className: 'bar' }, button(t('Előző dal'), () => step(-1)), button(t('Következő dal'), () => step(1))));
 
   function scale(value) {
     zoom = Math.min(3, Math.max(0.25, value));
@@ -67,8 +68,8 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     queue = queue.then(async () => {
       const { rev, updatedAt } = await save(db, 'annotations', record);
       Object.assign(record, { rev, updatedAt });
-      status.textContent = 'Mentve.';
-    }).catch(() => { status.textContent = 'A jegyzet mentése nem sikerült.'; });
+      status.textContent = t('Mentve.');
+    }).catch(() => { status.textContent = t('A jegyzet mentése nem sikerült.'); });
   }
 
   const point = (e) => {
@@ -125,13 +126,13 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     version = next;
     select.replaceChildren(...versions.map((v) => el('option', { value: v.id, textContent: v.label })));
     select.hidden = !version;
-    page.replaceChildren(version ? renderChart(version) : el('p', { textContent: 'Ehhez a dalhoz még nincs kotta. A Kották oldalon adhatsz hozzá.' }));
+    page.replaceChildren(version ? renderChart(version) : el('p', { textContent: t('Ehhez a dalhoz még nincs kotta. A Kották oldalon adhatsz hozzá.') }));
     if (version) {
       select.value = version.id;
       if (wanted) { entry.versionId = wanted; onVersion?.(index, wanted); }
       const hash = contentHash(version.content);
       note = stored ?? createRecord({ chartVersionId: version.id, page: 0, strokes: [], contentHash: hash }, ctx);
-      if (note.strokes.length && note.contentHash !== hash) status.textContent = 'A kotta változott: a jegyzetek elcsúszhattak.';
+      if (note.strokes.length && note.contentHash !== hash) status.textContent = t('A kotta változott: a jegyzetek elcsúszhattak.');
       else note.contentHash = hash;
     }
     height = Math.max(page.offsetHeight, 1400);
@@ -141,7 +142,7 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     scroller.scrollTo(0, 0);
     scale(zoom);
   }
-  const fail = () => { status.textContent = 'A betöltés nem sikerült.'; };
+  const fail = () => { status.textContent = t('A betöltés nem sikerült.'); };
   function step(by) {
     const next = index + by;
     if (next < 0 || next >= entries.length) return;
