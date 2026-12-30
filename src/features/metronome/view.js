@@ -1,6 +1,6 @@
+import { setLabel, withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
-import { setLabel } from '../../ui/icons.js';
 import * as metronome from '../../audio/metronome.js';
 import { METERS, beatsPerBar, beatAt } from '../../audio/meter.js';
 import { SOUNDS } from '../../audio/clicks.js';
@@ -10,7 +10,7 @@ import { saveMetronome, loadMetronome } from './store.js';
 export function createMetronomeView(app) {
   const s = metronome.settings;
   let store = null, alive = true, taps = [];
-  const button = (textContent, onclick, className = 'btn') => el('button', { type: 'button', className, textContent, onclick });
+  const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
   const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
   const range = (onValue) => {
     const input = el('input', { type: 'range', min: 0, max: 100 });

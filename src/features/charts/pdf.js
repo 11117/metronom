@@ -1,3 +1,4 @@
+import { withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { openDatabase } from '../../db/schema.js';
@@ -50,8 +51,8 @@ export function renderPdf(blobId, { save = true } = {}) {
   const pages = el('div', { className: 'pdf' }, el('p', { textContent: t('Dolgozom…') }));
   const root = el('div', {}, pages);
   if (save) {
-    root.prepend(el('button', { type: 'button', className: 'btn', textContent: t('PDF mentése / megnyitása'),
-      onclick: () => stored(blobId).then((r) => download(r.blob, r.name), () => {}) }));
+    root.prepend(withIcon(el('button', { type: 'button', className: 'btn', textContent: t('PDF mentése / megnyitása'),
+      onclick: () => stored(blobId).then((r) => download(r.blob, r.name), () => {}) })));
   }
   root.ready = (async () => {
     cleanUp();

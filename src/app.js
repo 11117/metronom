@@ -108,3 +108,5 @@ app.dbReady.then(({ db }) => loadMetronome(db)).catch(() => {
 });
 
 startUpdates($('#update'));
+// dupla koppintásra sehol ne nagyítson (a CSS touch-action mellett, régebbi böngészőkhöz)
+addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });

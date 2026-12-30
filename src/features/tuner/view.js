@@ -1,3 +1,4 @@
+import { setLabel, withIcon } from '../../ui/icons.js';
 import { t, noteLabel, toInternalNotes } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createTunerEngine } from '../../audio/engine.js';
@@ -8,7 +9,7 @@ export function createTunerView(app) {
   const state = { a4: 440, transposition: 'C', profileId: 'chromatic' };
   let store = null, custom = [], locked = null, alive = true;
 
-  const button = (textContent, onclick, className = 'btn') => el('button', { type: 'button', className, textContent, onclick });
+  const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
   const note = el('div', { className: 'note', textContent: '–' });
   const detail = el('p', { role: 'status', textContent: t('Nyomd meg az Indítás gombot.') });
   const svg = (tag, attrs) => {
@@ -32,13 +33,15 @@ export function createTunerView(app) {
   const name = el('input', { placeholder: t('Név'), maxLength: 40, ariaLabel: t('Profil neve') });
   const notes = el('input', { placeholder: 'D2 A2 D3 G3 A3 D4', maxLength: 120, ariaLabel: t('Húrok hangjai') });
   const message = el('p', { role: 'status' });
-  const toggle = button(t('Indítás'), onToggle, 'btn wide');
+  const toggle = button('', onToggle, 'btn wide');
+  const setToggle = (on) => setLabel(toggle, on ? 'stop' : 'mic', on ? t('Leállítás') : t('Indítás'));
+  setToggle(false);
 
   const current = () => [...PRESETS, ...custom].find((p) => p.id === state.profileId) ?? PRESETS[0];
 
   const engine = createTunerEngine({
     onReading: show,
-    onStop: () => { toggle.textContent = t('Indítás'); show(null); detail.textContent = t('Leállítva.'); },
+    onStop: () => { setToggle(false); show(null); detail.textContent = t('Leállítva.'); },
   });
 
   function show(r) {
@@ -87,11 +90,11 @@ export function createTunerView(app) {
   }
 
   async function onToggle() {
-    if (toggle.textContent !== t('Indítás')) { engine.stop(); toggle.textContent = t('Indítás'); show(null); detail.textContent = t('Leállítva.'); return; }
-    toggle.textContent = t('Leállítás');
+    if (toggle.textContent !== t('Indítás')) { engine.stop(); setToggle(false); show(null); detail.textContent = t('Leállítva.'); return; }
+    setToggle(true);
     detail.textContent = t('Figyelek…');
     try { await engine.start(); } catch (e) {
-      toggle.textContent = t('Indítás');
+      setToggle(false);
       detail.textContent = e.name === 'NotAllowedError' ? t('Engedélyezd a mikrofont a böngésző beállításaiban.') : `${t('Nem indult el:')} ${e.message}`;
     }
   }
@@ -139,7 +142,7 @@ export function createTunerView(app) {
         field(t('A4 referencia (Hz)'), el('div', { className: 'stepper' },
           button('−', () => update({ a4: state.a4 - 1 })), a4, button('+', () => update({ a4: state.a4 + 1 })))),
         field(t('Transzponálás (kromatikus módban)'), transposition)),
-      el('details', { className: 'panel glass' }, el('summary', { textContent: t('Saját hangolás') }),
+      el('details', { className: 'panel glass' }, withIcon(el('summary', { textContent: t('Saját hangolás') })),
         el('p', { textContent: t('Hang és oktáv, szóközzel elválasztva.') }),
         field(t('Név'), name), field(t('Húrok'), notes), button(t('Profil mentése'), saveProfile), remove, message))),
     ],

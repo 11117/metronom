@@ -1,3 +1,4 @@
+import { withIcon } from '../ui/icons.js';
 import { t } from '../i18n.js';
 import { el } from '../ui/dom.js';
 import { importFiles } from './adapters.js';
@@ -20,5 +21,5 @@ export function importControl(store, listId, onDone) {
     } catch (e) { status.textContent = `${t('Nem sikerült:')} ${e.message}`; }
   };
   return el('div', {}, el('label', { className: 'field' },
-    el('span', { textContent: t('Kották importálása (ChordPro, PDF, terv JSON)') }), input), status);
+    withIcon(el('span', { textContent: t('Kották importálása (ChordPro, PDF, terv JSON)') })), input), status);
 }

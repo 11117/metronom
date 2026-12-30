@@ -1,6 +1,6 @@
+import { setLabel, iconOnly, withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
-import { setLabel } from '../../ui/icons.js';
 import * as metronome from '../../audio/metronome.js';
 import { beatsPerBar, beatAt } from '../../audio/meter.js';
 import { SOUNDS } from '../../audio/clicks.js';
@@ -10,7 +10,7 @@ import { songFields } from '../charts/tempo.js';
 import { createSongPicker } from '../setlist/picker.js';
 import { read, updateSong, updateItem, addToList, swapItems, removeItem } from '../setlist/library.js';
 
-const button = (textContent, onclick, className = 'tool') => el('button', { type: 'button', className, textContent, onclick });
+const button = (textContent, onclick, className = 'tool') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
 const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
 const option = (value, textContent) => el('option', { value, textContent });
 
@@ -38,7 +38,7 @@ export function createPlayer(store, listId, { step, jump, changed }) {
     const { bpm, meter } = metronome.settings;
     const on = metronome.isRunning();
     setLabel(play, on ? 'stop' : 'play', on ? t('Metronóm ki') : t('Metronóm be'));
-    tempoButton.textContent = `${bpm} BPM, ${meter}`;
+    setLabel(tempoButton, 'tempo', `${bpm} BPM, ${meter}`);
     const count = beatsPerBar(meter);
     if (dots.children.length !== count || dots.dataset.meter !== meter) {
       dots.dataset.meter = meter;
@@ -107,7 +107,7 @@ export function createPlayer(store, listId, { step, jump, changed }) {
     const items = entries.map((e) => e.item);
     const act = (task) => task.then(changed).then(() => { if (open === 'list') render(); }, fail);
     const rows = el('ol', { className: 'queue' }, ...entries.map((entry, i) => {
-      const chip = (text, name, onclick) => Object.assign(button(text, onclick, 'chip'), { ariaLabel: name });
+      const chip = (text, name, onclick) => iconOnly(button('', onclick, 'chip'), { '↑': 'up', '↓': 'down', '✕': 'close' }[text], name);
       return el('li', { className: i === index ? 'current' : '' },
         button(`${i + 1}. ${entry.title}`, () => { jump(i); render(); }, 'link'),
         chip('↑', t('Feljebb'), () => { if (i > 0) act(swapItems(store, items[i], items[i - 1])); }),
@@ -115,7 +115,7 @@ export function createPlayer(store, listId, { step, jump, changed }) {
         chip('✕', t('Eltávolítás'), () => act(removeItem(store, items[i]))));
     }));
     picker ??= createSongPicker(store, listId, () => act(Promise.resolve()));
-    return [rows, el('details', {}, el('summary', { textContent: t('Dal hozzáadása') }), picker)];
+    return [rows, el('details', {}, withIcon(el('summary', { textContent: t('Dal hozzáadása') })), picker)];
   }
 
   // a kottatárból nyitva: az aktuális dal betehető egy set listbe

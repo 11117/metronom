@@ -1,3 +1,4 @@
+import { withIcon } from '../../ui/icons.js';
 import { t, noteLabel } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createRecord, save, softDelete, list } from '../../db/schema.js';
@@ -9,7 +10,7 @@ import { updateSong } from '../setlist/library.js';
 import { importControl } from '../../import/control.js';
 
 const FORMATS = { text: t('Szöveg'), chordpro: t('Akkordkotta'), pdf: 'PDF', staff: t('5 vonalas kotta') };
-const button = (textContent, onclick, className = 'btn') => el('button', { type: 'button', className, textContent, onclick });
+const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
 const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
 const select = (entries) => el('select', {}, ...entries.map(([value, textContent]) => el('option', { value, textContent })));
 
@@ -80,7 +81,7 @@ export function createChartsView(app, songId) {
 
   function songList() {
     const title = el('input', { maxLength: 100, required: true });
-    const form = el('form', { className: 'panel glass' }, field(t('Új dal címe'), title), el('button', { className: 'btn', textContent: t('Dal létrehozása') }));
+    const form = el('form', { className: 'panel glass' }, field(t('Új dal címe'), title), withIcon(el('button', { className: 'btn', textContent: t('Dal létrehozása') })));
     form.onsubmit = async (e) => {
       e.preventDefault();
       if (!title.value.trim()) return;
@@ -108,10 +109,10 @@ export function createChartsView(app, songId) {
         if (saved) { song = saved; heading.textContent = saved.title; status.textContent = t('Mentve.'); }
       } catch { fail(); }
     };
-    const details = el('details', { className: 'panel glass', open: detailsOpen }, el('summary', { textContent: t('Cím, tempó, ütem szerkesztése') }),
+    const details = el('details', { className: 'panel glass', open: detailsOpen }, withIcon(el('summary', { textContent: t('Cím, tempó, ütem szerkesztése') })),
       songFields(song, edit), el('p', { textContent: t('A tempó és az ütem a set listekben is frissül.') }));
     details.ontoggle = () => { detailsOpen = details.open; };
-    const parts = [el('a', { href: '#/charts', textContent: t('Összes dal') }), heading, details,
+    const parts = [withIcon(el('a', { href: '#/charts', textContent: t('Összes dal') })), heading, details,
       el('div', { className: 'chips' }, ...versions.map((v) => {
         const chip = button(v.label, () => open(v), 'chip');
         chip.ariaPressed = String(v === current);

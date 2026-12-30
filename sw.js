@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v17';
+const VERSION = 'v18';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -15,7 +15,7 @@ const FILES = [
   './src/features/viewer/viewer.js', './src/features/viewer/strokes.js',
   './src/core/adapters.js', './src/import/adapters.js', './src/import/control.js',
   './src/features/setlist/library.js', './src/features/setlist/search.js', './src/features/setlist/picker.js',
-  './src/features/charts/tempo.js', './src/features/viewer/player.js', './src/features/viewer/layout.js', './src/features/viewer/swipe.js',
+  './src/features/charts/tempo.js', './src/features/viewer/player.js', './src/features/viewer/layout.js', './src/features/viewer/swipe.js', './src/features/viewer/pinch.js',
   './src/features/backup/panel.js', './src/features/backup/backup.js', './src/features/backup/validate.js',
   './src/i18n.js', './src/i18n/strings.js',
   './src/audio/engine.js', './src/audio/mic.js', './src/audio/pitch.js', './src/audio/notes.js', './src/audio/stability.js',

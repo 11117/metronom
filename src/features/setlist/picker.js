@@ -1,3 +1,4 @@
+import { withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createRecord, save } from '../../db/schema.js';
@@ -28,6 +29,7 @@ export function createSongPicker(store, listId, onAdded) {
     const found = searchSongs(songs, versions, query.value, { title: byTitle.checked, content: byContent.checked });
     results.replaceChildren(...(found.length ? found.map(({ song, snippet }) => {
       const add = el('button', { type: 'button', className: 'chip', textContent: '+', ariaLabel: `${t('Hozzáadás')}: ${song.title}` });
+      withIcon(add);
       add.onclick = () => addToList(store, listId, song).then(done, fail);
       return el('li', {}, el('span', {}, el('b', { textContent: song.title }), el('small', { textContent: snippet })), add);
     }) : [el('li', { textContent: t('Nincs találat.') })]));
@@ -50,7 +52,7 @@ export function createSongPicker(store, listId, onAdded) {
   const unit = el('select', {}, option('none', t('Folyamatos')), option('bars', t('Ütem')), option('min', t('Perc')));
   const value = el('input', { type: 'number', min: 1, max: 999, value: 4, required: true });
   const form = el('form', {}, field(t('Cím'), name), field(t('Tempó (BPM)'), bpm), field(t('Ütemmutató'), meter),
-    field(t('Időtartam'), unit), field(t('Hossz (ütem vagy perc)'), value), el('button', { className: 'btn', textContent: t('Hozzáadás') }));
+    field(t('Időtartam'), unit), field(t('Hossz (ütem vagy perc)'), value), withIcon(el('button', { className: 'btn', textContent: t('Hozzáadás') })));
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!name.value.trim()) { status.textContent = t('Adj címet a dalnak.'); return; }
@@ -66,5 +68,5 @@ export function createSongPicker(store, listId, onAdded) {
   return el('div', { className: 'picker' }, query, el('div', { className: 'checks' }, titleLabel, contentLabel),
     el('small', { textContent: t('Ötvonalas kottában hangokra kereshetsz, pl. C D E.') }), results, status,
     importControl(store, listId, () => { load().catch(fail); onAdded(); }),
-    el('details', {}, el('summary', { textContent: t('Új dal') }), form));
+    el('details', {}, withIcon(el('summary', { textContent: t('Új dal') })), form));
 }

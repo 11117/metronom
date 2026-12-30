@@ -1,3 +1,4 @@
+import { withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { exportBackup, restoreBackup } from './backup.js';
@@ -18,13 +19,13 @@ export function createBackupPanel(app) {
   const picker = (label, props, task) => {
     const input = el('input', { type: 'file', ...props });
     input.onchange = () => { const files = [...input.files]; input.value = ''; if (files.length) run((r) => task(r, files)); };
-    return el('label', { className: 'field' }, el('span', { textContent: label }), input);
+    return el('label', { className: 'field' }, withIcon(el('span', { textContent: label })), input);
   };
   return el('div', { className: 'panel glass' },
-    el('button', { type: 'button', className: 'btn', textContent: t('Biztonsági mentés letöltése'), onclick: () => run(async ({ db }) => {
+    withIcon(el('button', { type: 'button', className: 'btn', textContent: t('Biztonsági mentés letöltése'), onclick: () => run(async ({ db }) => {
       download(await exportBackup(db), `zenesz-mentes-${new Date().toISOString().slice(0, 10)}.json`);
       return t('A mentés elkészült.');
-    }) }),
+    }) })),
     picker(t('Mentés visszatöltése'), { accept: '.json' }, async ({ db, ctx }, [file]) =>
       t('{n} elem került be vagy frissült. A beállítások az oldal újratöltése után érvényesek.', { n: await restoreBackup(db, ctx, file) })),
     picker(t('Kották importálása (ChordPro, PDF, terv JSON)'), { multiple: true, accept: '.cho,.crd,.chopro,.chordpro,.pro,.txt,.json,.pdf' }, async ({ db, ctx }, files) => {

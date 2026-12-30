@@ -1,6 +1,6 @@
+import { setLabel, withIcon } from '../../ui/icons.js';
 import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
-import { setLabel } from '../../ui/icons.js';
 import { createRecord, save, softDelete, list } from '../../db/schema.js';
 import * as metronome from '../../audio/metronome.js';
 import { setMasterVolume, getMasterVolume } from '../../audio/output.js';
@@ -11,7 +11,7 @@ import { createSongPicker } from './picker.js';
 import { listItems, swapItems, removeItem } from './library.js';
 
 const positions = new Map(); // listánként az aktuális dal
-const button = (textContent, onclick, className = 'btn') => el('button', { type: 'button', className, textContent, onclick });
+const button = (textContent, onclick, className = 'btn') => withIcon(el('button', { type: 'button', className, textContent, onclick }));
 const field = (text, control) => el('label', { className: 'field' }, el('span', { textContent: text }), control);
 const panel = (...children) => el('div', { className: 'panel glass' }, ...children);
 const units = { none: t('folyamatos'), bars: t('ütem'), min: t('perc') };
@@ -31,7 +31,7 @@ export function createSetListView(app, listId) {
 
   function overview() {
     const name = el('input', { placeholder: t('pl. Vasárnapi alkalom'), maxLength: 60, required: true });
-    const form = el('form', { className: 'panel glass' }, field(t('Új set list neve'), name), el('button', { className: 'btn', textContent: t('Létrehozás') }));
+    const form = el('form', { className: 'panel glass' }, field(t('Új set list neve'), name), withIcon(el('button', { className: 'btn', textContent: t('Létrehozás') })));
     form.onsubmit = async (e) => {
       e.preventDefault();
       if (!name.value.trim()) return;
@@ -111,11 +111,11 @@ export function createSetListView(app, listId) {
           if (i < index) positions.set(listId, index - 1);
           refresh();
         }, fail), 'chip')))));
-    rows.querySelectorAll('.chip').forEach((b) => { b.ariaLabel = { '↑': t('Feljebb'), '↓': t('Lejjebb'), '✕': t('Eltávolítás') }[b.textContent]; });
+    rows.querySelectorAll('.chip').forEach((b) => { b.ariaLabel = { '↑': t('Feljebb'), '↓': t('Lejjebb'), '✕': t('Eltávolítás') }[b.textContent]; withIcon(b); });
 
     picker ??= createSongPicker(store, listId, refresh);
     const addPanel = el('details', { className: 'panel glass', open: adding ?? items.length === 0 },
-      el('summary', { textContent: t('Dal hozzáadása') }), picker);
+      withIcon(el('summary', { textContent: t('Dal hozzáadása') })), picker);
     addPanel.ontoggle = () => { if (addPanel.isConnected) adding = addPanel.open; };
     const removeList = button(t('Set list törlése'), async () => {
       if (removeList.textContent !== t('Biztosan törlöd?')) { removeList.textContent = t('Biztosan törlöd?'); return; }
@@ -140,7 +140,7 @@ export function createSetListView(app, listId) {
     addEventListener('keydown', keys);
 
     root.replaceChildren(
-      el('a', { href: '#/setlists', textContent: t('Összes set list') }),
+      withIcon(el('a', { href: '#/setlists', textContent: t('Összes set list') })),
       el('h1', { textContent: current.name }), el('p', { textContent: totalLabel(items) }),
       el('div', { className: 'split' }, el('div', {}, el('div', { className: 'panel glass dial' }, title, info, beat,
         el('div', { className: 'stepper' }, setLabel(button('', () => go(-1), 'btn grow'), 'previous', t('Előző')),

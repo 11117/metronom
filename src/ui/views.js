@@ -1,3 +1,4 @@
+import { withIcon } from './icons.js';
 import { t, lang, setLanguage, LANGUAGES } from '../i18n.js';
 import { el } from './dom.js';
 import { createBackupPanel } from '../features/backup/panel.js';
@@ -13,7 +14,7 @@ export const routes = [
   { id: 'charts', label: t('Kották'), view: createChartsView },
   { id: 'settings', label: t('Beállítás'), view: (app, param) => {
     const status = el('p', { role: 'status', textContent: app.dbError ?? '' });
-    const button = (text, onclick) => el('button', { type: 'button', className: 'btn', textContent: text, onclick });
+    const button = (text, onclick) => withIcon(el('button', { type: 'button', className: 'btn', textContent: text, onclick }));
     const select = el('select', { id: 'language-select', onchange: () => setLanguage(select.value) },
       ...Object.entries(LANGUAGES).map(([value, textContent]) => el('option', { value, textContent })));
     select.value = lang;

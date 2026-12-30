@@ -1,4 +1,7 @@
 * { box-sizing: border-box; }
+/* nincs dupla koppintásos nagyítás: a gyors egymás utáni koppintás gombnyomás marad */
+* { touch-action: manipulation; }
+button, summary, label, .nav a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100dvh; font: 16px/1.5 var(--font); color: var(--ink); -webkit-font-smoothing: antialiased;
   background: radial-gradient(60vmax 45vmax at 85% -5%, var(--glow1), transparent 70%), radial-gradient(65vmax 55vmax at 0 100%, var(--glow2), transparent 70%), var(--bg); background-attachment: fixed; }
@@ -145,3 +148,13 @@ summary { min-height: var(--touch); display: flex; align-items: center; cursor: 
 .tool.reveal { display: none; position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); right: 8px; background: var(--surface); opacity: .75; }
 .viewer.bare .bar, .viewer.bare .drawer { display: none; }
 .viewer.bare .tool.reveal { display: inline-flex; }
+.scroller, .scroller * { touch-action: pan-x pan-y; }
+.scroller .ink.active { touch-action: none; }
+.ico { vertical-align: -4px; }
+.field > span.with-icon { display: flex; justify-content: flex-start; }
+summary.with-icon { display: flex; justify-content: flex-start; }
+a.with-icon { gap: 6px; }
+.tool.hide-bars, .tool.reveal { width: var(--touch); padding: 0; justify-content: center; }
+.tool.reveal { top: calc(6px + env(safe-area-inset-top)); right: 8px; }
+.bar.head strong { min-width: 0; }
+.bar.head select { flex: 0 1 auto; min-width: 0; }
