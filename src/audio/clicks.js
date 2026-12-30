@@ -1,4 +1,5 @@
-export const SOUNDS = { click: 'Kattanás', wood: 'Fadob', beep: 'Sípszó', hat: 'Cintányér' };
+import { t } from '../i18n.js';
+export const SOUNDS = { click: t('Kattanás'), wood: t('Fadob'), beep: t('Sípszó'), hat: t('Cintányér') };
 let noise = null;
 
 // level: 2 = ütem eleje, 1 = csoport eleje, 0 = egyéb

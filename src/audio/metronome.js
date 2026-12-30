@@ -2,7 +2,7 @@ import { getOutput } from './output.js';
 import { playClick } from './clicks.js';
 import { beatAt, beatsPerBar } from './meter.js';
 
-export const settings = { bpm: 100, meter: '4/4', sound: 'click', volume: 0.8, unit: 'none', length: 16 };
+export const settings = { bpm: 100, meter: '4/4', sound: 'click', volume: 0.8, unit: 'none', length: 16, accent: true };
 const listeners = new Set();
 const emit = (event) => listeners.forEach((fn) => fn(event));
 let run = null;
@@ -52,7 +52,7 @@ export async function start() {
       const over = (settings.unit === 'bars' && bar >= settings.length)
         || (settings.unit === 'min' && mine.next - mine.started >= settings.length * 60 - 0.001);
       if (over) { clearInterval(mine.timer); later(mine.next, stop); return; }
-      playClick(context, gain, mine.next, info.level, settings.sound);
+      playClick(context, gain, mine.next, settings.accent ? info.level : 0, settings.sound);
       later(mine.next, () => emit({ type: 'beat', bar, beat: info.beat, level: info.level, total: beatsPerBar(settings.meter) }));
       mine.bars = info.beat === beatsPerBar(settings.meter) - 1 ? bar + 1 : bar;
       mine.next += 60 / settings.bpm;

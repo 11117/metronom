@@ -1,8 +1,9 @@
+import { t } from '../i18n.js';
 const CONSTRAINTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
 
 // Felhasználói kattintásból hívd (iOS miatt a kontextus még az első await előtt indul).
 export async function openMic(fftSize, onEnded) {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('A mikrofon itt nem érhető el (HTTPS szükséges).');
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(t('A mikrofon itt nem érhető el (HTTPS szükséges).'));
   const Context = window.AudioContext ?? window.webkitAudioContext;
   const context = new Context();
   const resumed = context.resume();
