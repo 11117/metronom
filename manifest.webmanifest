@@ -1,12 +1,85 @@
 {
-  "id": "/metronom/", "name": "Zenész – hangoló és set list", "short_name": "Zenész", "lang": "hu",
+  "id": "/metronom/",
+  "name": "Zenész – hangoló és set list",
+  "short_name": "Zenész",
+  "lang": "hu",
   "description": "Hangoló, metronóm, set list és kottatár zenészeknek. Internet nélkül is működik, az adatok a saját eszközödön maradnak.",
-  "categories": ["music", "utilities"],
-  "start_url": "./", "scope": "./", "display": "standalone",
-  "background_color": "#0a0b12", "theme_color": "#0a0b12",
+  "categories": [
+    "music",
+    "utilities"
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b12",
+  "theme_color": "#0a0b12",
   "icons": [
-    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "./assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "orientation": "any",
+  "shortcuts": [
+    {
+      "name": "Hangoló",
+      "short_name": "Hangoló",
+      "url": "./#/tuner",
+      "icons": [
+        {
+          "src": "./assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Metronóm",
+      "short_name": "Metronóm",
+      "url": "./#/metronome",
+      "icons": [
+        {
+          "src": "./assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Set list",
+      "short_name": "Set list",
+      "url": "./#/setlists",
+      "icons": [
+        {
+          "src": "./assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kották",
+      "short_name": "Kották",
+      "url": "./#/charts",
+      "icons": [
+        {
+          "src": "./assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
