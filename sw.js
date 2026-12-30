@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v22';
+const VERSION = 'v23';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -8,7 +8,7 @@ const FILES = [
   './src/app.js', './src/router.js', './src/ui/dom.js', './src/ui/icons.js', './src/ui/update.js', './src/ui/views.js', './src/db/schema.js',
   './src/features/tuner/view.js', './src/features/tuner/profiles.js',
   './src/features/metronome/view.js', './src/audio/output.js', './src/audio/clicks.js',
-  './src/audio/meter.js', './src/audio/metronome.js',
+  './src/audio/meter.js', './src/audio/metronome.js', './src/audio/session.js',
   './src/features/setlist/view.js', './src/features/setlist/model.js', './src/features/metronome/store.js',
   './src/features/charts/view.js', './src/features/charts/render.js', './src/features/charts/staff.js',
   './src/features/charts/chordpro.js',

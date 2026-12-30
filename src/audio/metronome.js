@@ -1,4 +1,5 @@
 import { getOutput } from './output.js';
+import { setPlaying } from './session.js';
 import { playClick } from './clicks.js';
 import { beatAt, beatsPerBar } from './meter.js';
 
@@ -23,11 +24,13 @@ export function stop() {
   run.pending.forEach(clearTimeout);
   run.gain.disconnect(); // az előre ütemezett hangokat is elnémítja
   run = null;
+  setPlaying(false);
   emit({ type: 'stop' });
 }
 
 export async function start() {
   if (run) return;
+  setPlaying(true); // még a koppintás eseményében, az első await előtt
   const { context, master } = getOutput();
   const gain = context.createGain();
   gain.gain.value = settings.volume;
