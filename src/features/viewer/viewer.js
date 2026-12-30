@@ -2,16 +2,18 @@ import { t } from '../../i18n.js';
 import { el } from '../../ui/dom.js';
 import { createRecord, save, list } from '../../db/schema.js';
 import { renderChart } from '../charts/render.js';
-import * as metronome from '../../audio/metronome.js';
+import { listItems, updateItem } from '../setlist/library.js';
 import { contentHash, eraseAt } from './strokes.js';
+import { createPlayer } from './player.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = [['#e5484d', t('Piros')], ['#2563eb', t('Kék')], ['#16803c', t('Zöld')], ['#111111', t('Fekete')]];
 let queue = Promise.resolve();
 
-// entries: [{ title, songId, versionId }]
-export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVersion } = {}) {
-  let index = start, version, note, mode = 'view', color = COLORS[0][0], zoom = 1, height = 1, live = null, penSeen = false;
+// listId esetén a set list dalai, különben a teljes kottatár lapozható
+export async function openViewer(store, { listId = null, index: start = 0, songId = null, versionId = null, onClose } = {}) {
+  const { db, ctx } = store;
+  let entries = [], index = start, version, note, mode = 'view', color = COLORS[0][0], zoom = 1, height = 1, live = null, penSeen = false;
   const button = (textContent, onclick) => el('button', { type: 'button', className: 'tool', textContent, onclick });
 
   const title = el('strong', {});
@@ -34,16 +36,18 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
   const rubber = button(t('Radír'), () => setMode('erase'));
   const colors = el('select', { ariaLabel: t('Toll színe'), onchange: () => { color = colors.value; } },
     ...COLORS.map(([value, textContent]) => el('option', { value, textContent })));
-  const beat = button('', () => (metronome.isRunning() ? metronome.stop() : metronome.start()));
-  const label = () => { beat.textContent = metronome.isRunning() ? t('Metronóm ki') : t('Metronóm be'); };
+  const player = createPlayer(store, listId, {
+    step: (by) => step(by),
+    jump: (at) => go(at),
+    changed: () => reload().catch(fail),
+  });
 
   const dialog = el('dialog', { className: 'viewer' },
     el('div', { className: 'bar' }, button(t('Bezárás'), () => dialog.close()), title, select),
     el('div', { className: 'bar' }, button('−', () => scale(zoom / 1.2)), button('+', () => scale(zoom * 1.2)),
       button(t('Illesztés'), () => fit()), pen, rubber, colors,
-      button(t('Visszavonás'), () => { if (note?.strokes.length) { note.strokes.pop(); paint(); persist(); } }), beat, status),
-    scroller);
-  if (entries.length > 1) dialog.append(el('div', { className: 'bar' }, button(t('Előző dal'), () => step(-1)), button(t('Következő dal'), () => step(1))));
+      button(t('Visszavonás'), () => { if (note?.strokes.length) { note.strokes.pop(); paint(); persist(); } }), status),
+    scroller, player.drawer, player.footer);
 
   function scale(value) {
     zoom = Math.min(3, Math.max(0.25, value));
@@ -112,6 +116,15 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
 
   async function load(wanted) {
     const entry = entries[index];
+    player.show(entries, index);
+    if (!entry) {
+      title.textContent = t('Még nincs dal');
+      version = note = null;
+      select.hidden = true;
+      page.replaceChildren();
+      paint();
+      return;
+    }
     title.textContent = entry.title;
     status.textContent = '';
     note = null;
@@ -129,7 +142,10 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     page.replaceChildren(version ? renderChart(version) : el('p', { textContent: t('Ehhez a dalhoz még nincs kotta. A Kották oldalon adhatsz hozzá.') }));
     if (version) {
       select.value = version.id;
-      if (wanted) { entry.versionId = wanted; onVersion?.(index, wanted); }
+      if (wanted) {
+        entry.versionId = wanted;
+        if (entry.item) updateItem(store, entry.item.id, { chartVersionId: wanted }).catch(fail);
+      }
       const hash = contentHash(version.content);
       note = stored ?? createRecord({ chartVersionId: version.id, page: 0, strokes: [], contentHash: hash }, ctx);
       if (note.strokes.length && note.contentHash !== hash) status.textContent = t('A kotta változott: a jegyzetek elcsúszhattak.');
@@ -143,18 +159,44 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     scale(zoom);
   }
   const fail = () => { status.textContent = t('A betöltés nem sikerült.'); };
-  function step(by) {
-    const next = index + by;
-    if (next < 0 || next >= entries.length) return;
+  function go(next) {
+    if (next < 0 || next >= entries.length || next === index) return;
     index = next;
-    onStep?.(by);
+    player.cue(entries[index], true);
     load().catch(fail);
+  }
+  const step = (by) => go(index + by);
+
+  async function readEntries() {
+    const songs = await list(db, 'songs', ctx.workspaceId);
+    if (!listId) {
+      return songs.sort((a, b) => a.title.localeCompare(b.title, 'hu'))
+        .map((song) => ({ song, item: null, title: song.title, songId: song.id, versionId: song.id === songId ? versionId : null }));
+    }
+    return (await listItems(store, listId)).map((item) => {
+      const song = songs.find((s) => s.id === item.songId);
+      return { song, item, title: song?.title ?? t('(törölt dal)'), songId: item.songId, versionId: item.chartVersionId };
+    });
+  }
+  // szerkesztés, átrendezés, hozzáadás után: ugyanazon a dalon maradunk
+  async function reload() {
+    const before = entries[index];
+    const key = (e) => e?.item?.id ?? e?.songId;
+    entries = await readEntries();
+    const found = entries.findIndex((e) => key(e) === key(before));
+    index = found >= 0 ? found : Math.max(0, Math.min(index, entries.length - 1));
+    const now = entries[index];
+    if (found < 0 || !before) { player.cue(now); await load(); return; }
+    now.versionId ??= before.versionId;
+    title.textContent = now.title;
+    player.show(entries, index);
+    player.cue(now);
   }
 
   // lapozópedál: először görget, a lap szélén dalt vált
   dialog.addEventListener('keydown', (e) => {
     const by = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 }[e.key];
-    if (!by || e.target.closest('select')) return;
+    if (!by || e.target.closest('select, input, textarea')) return;
     e.preventDefault();
     e.stopPropagation();
     const content = page.offsetHeight * zoom;
@@ -163,13 +205,22 @@ export async function openViewer({ db, ctx }, entries, start = 0, { onStep, onVe
     else step(by);
   });
 
-  const unsubscribe = metronome.subscribe((e) => { if (e.type !== 'beat') label(); });
   const close = () => dialog.close();
   addEventListener('hashchange', close);
-  dialog.addEventListener('close', () => { unsubscribe(); removeEventListener('hashchange', close); dialog.remove(); });
-  label();
+  dialog.addEventListener('close', () => {
+    player.destroy();
+    removeEventListener('hashchange', close);
+    dialog.remove();
+    onClose?.(index);
+  });
   document.body.append(dialog);
   dialog.showModal();
-  await load().catch(fail);
+  try {
+    await queue;
+    entries = await readEntries();
+    if (!listId) index = Math.max(0, entries.findIndex((e) => e.songId === songId));
+    player.cue(entries[index]);
+    await load();
+  } catch { fail(); }
   fit();
 }

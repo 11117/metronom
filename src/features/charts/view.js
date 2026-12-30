@@ -4,6 +4,9 @@ import { createRecord, save, softDelete, list } from '../../db/schema.js';
 import { LETTERS, parseStaff, renderStaff } from './staff.js';
 import { renderChart } from './render.js';
 import { openViewer } from '../viewer/viewer.js';
+import { songFields } from './tempo.js';
+import { updateSong } from '../setlist/library.js';
+import { importControl } from '../../import/control.js';
 
 const FORMATS = { text: t('Szöveg'), chordpro: t('Akkordkotta'), pdf: 'PDF', staff: t('5 vonalas kotta') };
 const button = (textContent, onclick, className = 'btn') => el('button', { type: 'button', className, textContent, onclick });
@@ -13,7 +16,7 @@ const select = (entries) => el('select', {}, ...entries.map(([value, textContent
 export function createChartsView(app, songId) {
   const root = el('div');
   const status = el('p', { role: 'status' });
-  let store, song, songs = [], versions = [], current = null, timer = 0, queue = Promise.resolve(), alive = true;
+  let store, song, songs = [], versions = [], current = null, timer = 0, queue = Promise.resolve(), alive = true, detailsOpen = false, importer = null; // megmarad újrarajzoláskor, hogy az üzenet látszódjon
   const fail = () => { status.textContent = t('A mentés vagy betöltés nem sikerült.'); };
   const create = (name, data) => save(store.db, name, createRecord(data, store.ctx));
 
@@ -84,7 +87,8 @@ export function createChartsView(app, songId) {
       try { location.hash = `#/charts/${(await create('songs', { title: title.value.trim() })).id}`; } catch { fail(); }
     };
     root.replaceChildren(el('h1', { textContent: t('Kották') }),
-      ...songs.map((s) => el('a', { className: 'row glass', href: `#/charts/${s.id}`, textContent: s.title })), form, status);
+      ...songs.map((s) => el('a', { className: 'row glass', href: `#/charts/${s.id}`, textContent: s.title })),
+      el('div', { className: 'panel glass' }, importer ??= importControl(store, null, () => loadAll().catch(fail))), form, status);
   }
 
   function songPage() {
@@ -97,7 +101,17 @@ export function createChartsView(app, songId) {
         await open(version);
       } catch { fail(); }
     };
-    const parts = [el('a', { href: '#/charts', textContent: t('Összes dal') }), el('h1', { textContent: song.title }),
+    const heading = el('h1', { textContent: song.title });
+    const edit = async (changes) => {
+      try {
+        const saved = await updateSong(store, songId, changes);
+        if (saved) { song = saved; heading.textContent = saved.title; status.textContent = t('Mentve.'); }
+      } catch { fail(); }
+    };
+    const details = el('details', { className: 'panel glass', open: detailsOpen }, el('summary', { textContent: t('Cím, tempó, ütem szerkesztése') }),
+      songFields(song, edit), el('p', { textContent: t('A tempó és az ütem a set listekben is frissül.') }));
+    details.ontoggle = () => { detailsOpen = details.open; };
+    const parts = [el('a', { href: '#/charts', textContent: t('Összes dal') }), heading, details,
       el('div', { className: 'chips' }, ...versions.map((v) => {
         const chip = button(v.label, () => open(v), 'chip');
         chip.ariaPressed = String(v === current);
@@ -116,7 +130,7 @@ export function createChartsView(app, songId) {
       }, 'btn ghost');
       parts.push(button(t('Megnyitás nagyban / jegyzetelés'), async () => {
         await flush();
-        openViewer(store, [{ title: song.title, songId, versionId: current.id }]).catch(fail);
+        openViewer(store, { songId, versionId: current.id, onClose: () => loadAll().catch(fail) }).catch(fail);
       }), field(t('Verzió neve'), label), current.format === 'staff' ? staffEditor() : current.format === 'pdf' ? renderChart(current) : textEditor(), status, remove);
     } else parts.push(el('p', { textContent: t('Még nincs verzió. Válassz típust, és hozd létre az elsőt.') }), status);
     parts.push(el('div', { className: 'panel glass' }, field(t('Új verzió típusa'), format), button(t('Verzió hozzáadása'), addVersion)));
@@ -140,16 +154,17 @@ export function createChartsView(app, songId) {
     root.replaceChildren(...parts);
   }
 
-  app.dbReady.then(async (ready) => {
-    store = ready;
+  async function loadAll() {
+    await flush();
     const read = (name) => list(store.db, name, store.ctx.workspaceId);
     songs = (await read('songs')).sort((a, b) => a.title.localeCompare(b.title, 'hu'));
     song = songs.find((s) => s.id === songId);
     if (song) versions = (await read('chartVersions')).filter((v) => v.songId === songId)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    current = versions[0] ?? null;
+    current = versions.find((v) => v.id === current?.id) ?? versions[0] ?? null;
     if (alive) song ? songPage() : songList();
-  }).catch(fail);
+  }
+  app.dbReady.then((ready) => { store = ready; return loadAll(); }).catch(fail);
 
   addEventListener('pagehide', flush);
   return { nodes: [root], leave() { alive = false; removeEventListener('pagehide', flush); flush(); } };

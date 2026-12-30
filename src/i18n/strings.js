@@ -188,4 +188,13 @@ nem támogatott fájltípus|unsupported file type|Dateityp nicht unterstützt|ty
 20 MB-nál nagyobb|larger than 20 MB|größer als 20 MB|plus de 20 Mo|większy niż 20 MB|più di 20 MB|väčší ako 20 MB|mayor de 20 MB
 ismeretlen JSON szerkezet|unknown JSON structure|unbekannte JSON-Struktur|structure JSON inconnue|nieznana struktura JSON|struttura JSON sconosciuta|neznáma štruktúra JSON|estructura JSON desconocida
 nem PDF|not a PDF|keine PDF|pas un PDF|to nie PDF|non è un PDF|nie je PDF|no es un PDF
+Cím alapján|By title|Nach Titel|Par titre|Według tytułu|Per titolo|Podľa názvu|Por título
+Tartalom alapján|By content|Nach Inhalt|Par contenu|Według treści|Per contenuto|Podľa obsahu|Por contenido
+Keresés a meglévő dalok között|Search existing songs|Vorhandene Lieder suchen|Chercher dans les morceaux|Szukaj w utworach|Cerca tra i brani|Hľadať v skladbách|Buscar en las canciones
+Nincs találat.|No results.|Keine Treffer.|Aucun résultat.|Brak wyników.|Nessun risultato.|Žiadne výsledky.|Sin resultados.
+Cím, tempó, ütem szerkesztése|Edit title, tempo, meter|Titel, Tempo, Takt bearbeiten|Modifier titre, tempo, mesure|Edytuj tytuł, tempo, metrum|Modifica titolo, tempo, metro|Upraviť názov, tempo, takt|Editar título, tempo, compás
+A tempó és az ütem a set listekben is frissül.|Tempo and meter are updated in set lists too.|Tempo und Takt werden auch in Setlisten aktualisiert.|Tempo et mesure sont aussi mis à jour dans les listes.|Tempo i metrum zmienią się też w setlistach.|Tempo e metro si aggiornano anche nelle scalette.|Tempo a takt sa upravia aj v setlistoch.|El tempo y el compás también se actualizan en los repertorios.
+Set list|Set list|Setliste|Liste|Setlista|Scaletta|Setlist|Repertorio
+Add ezt a dalt egy set listhez:|Add this song to a set list:|Dieses Lied zu einer Setliste hinzufügen:|Ajouter ce morceau à une liste :|Dodaj ten utwór do setlisty:|Aggiungi questo brano a una scaletta:|Pridať túto skladbu do setlistu:|Añadir esta canción a un repertorio:
+Még nincs set list. A Set listek oldalon hozhatsz létre.|No set list yet. Create one on the Set lists page.|Noch keine Setliste. Erstelle eine auf der Seite Setlisten.|Pas encore de liste. Créez-en une sur la page Listes.|Brak setlisty. Utwórz ją na stronie Setlisty.|Nessuna scaletta. Creane una nella pagina Scalette.|Zatiaľ žiadny setlist. Vytvorte ho na stránke Setlisty.|Aún no hay repertorio. Créalo en la página Repertorios.
 `;

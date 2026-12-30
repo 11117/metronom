@@ -1,6 +1,6 @@
 import { t, lang } from '../i18n.js';
 import { ImportAdapter } from '../core/adapters.js';
-import { createRecord } from '../db/schema.js';
+import { createRecord, list } from '../db/schema.js';
 import { parseChordPro } from '../features/charts/chordpro.js';
 import { METERS } from '../audio/meter.js';
 
@@ -51,7 +51,8 @@ class PdfImporter extends Base {
   }
 }
 
-export async function importFiles(db, ctx, files) {
+// options.listId: meglévő set list; null: nem kerül listába; hiányzik: új lista készül
+export async function importFiles(db, ctx, files, { listId } = {}) {
   const adapters = [new ChordProImporter(ctx, /\.(cho|crd|chopro|chordpro|pro|txt)$/i), new PlanJsonImporter(ctx, /\.json$/i), new PdfImporter(ctx, /\.pdf$/i)];
   const total = empty();
   for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name, 'hu', { numeric: true }))) {
@@ -64,10 +65,16 @@ export async function importFiles(db, ctx, files) {
     } catch (e) { total.warnings.push(`${file.name}: ${e.message}`); }
   }
   if (!total.songs.length) return total;
-  const listRecord = total.setLists[0] ?? createRecord({ name: `${t('Import')} ${new Date().toLocaleDateString(lang)}` }, ctx);
-  total.setLists = [listRecord];
-  total.setListItems = total.songs.map((song, i) => createRecord({ setListId: listRecord.id, songId: song.id, chartVersionId: null,
-    position: i + 1, bpm: song.bpm, meter: song.meter, duration: { unit: 'none', value: 4 } }, ctx));
+  let target = listId, last = 0;
+  if (listId === undefined || (listId === null && total.setLists.length)) { // a terv JSON saját listát hoz
+    total.setLists = [total.setLists[0] ?? createRecord({ name: `${t('Import')} ${new Date().toLocaleDateString(lang)}` }, ctx)];
+    target = total.setLists[0].id;
+  } else {
+    total.setLists = [];
+    if (target) last = Math.max(0, ...(await list(db, 'setListItems', ctx.workspaceId)).filter((i) => i.setListId === target).map((i) => i.position));
+  }
+  if (target) total.setListItems = total.songs.map((song, i) => createRecord({ setListId: target, songId: song.id, chartVersionId: null,
+    position: last + i + 1, bpm: song.bpm, meter: song.meter, duration: { unit: 'none', value: 4 } }, ctx));
   const stores = ['songs', 'chartVersions', 'setLists', 'setListItems', 'blobs'];
   await new Promise((res, rej) => {
     const tx = db.transaction(stores, 'readwrite');
