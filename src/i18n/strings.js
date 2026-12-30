@@ -200,4 +200,7 @@ Még nincs set list. A Set listek oldalon hozhatsz létre.|No set list yet. Crea
 A PDF nem jeleníthető meg.|The PDF cannot be displayed.|PDF kann nicht angezeigt werden.|Impossible d’afficher le PDF.|Nie można wyświetlić PDF.|Impossibile mostrare il PDF.|PDF sa nedá zobraziť.|No se puede mostrar el PDF.
 Ötvonalas kottában hangokra kereshetsz, pl. C D E.|In staff notation you can search notes, e.g. C D E.|In Notenzeilen nach Tönen suchen, z. B. C D E.|Sur portée, cherchez des notes, ex. C D E.|W pięciolinii szukaj dźwięków, np. C D E.|Nel pentagramma cerca le note, es. C D E.|V notovej osnove hľadajte tóny, napr. C D E.|En pentagrama busca notas, p. ej. C D E.
 Új verzió: frissítés|New version: update|Neue Version: aktualisieren|Nouvelle version : actualiser|Nowa wersja: aktualizuj|Nuova versione: aggiorna|Nová verzia: aktualizovať|Nueva versión: actualizar
+2 oldal|2 pages|2 Seiten|2 pages|2 strony|2 pagine|2 strany|2 páginas
+Elrejtés|Hide bars|Ausblenden|Masquer|Ukryj|Nascondi|Skryť|Ocultar
+Sávok|Show bars|Leisten|Barres|Paski|Barre|Lišty|Barras
 `;

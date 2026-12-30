@@ -5,6 +5,9 @@ import { renderChart } from '../charts/render.js';
 import { listItems, updateItem } from '../setlist/library.js';
 import { contentHash, eraseAt } from './strokes.js';
 import { createPlayer } from './player.js';
+import { GAP, pageBoxes, offsetOfStored, offsetOfShown } from './layout.js';
+import { onSwipe } from './swipe.js';
+import { setLabel } from '../../ui/icons.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORS = [['#e5484d', t('Piros')], ['#2563eb', t('Kék')], ['#16803c', t('Zöld')], ['#111111', t('Fekete')]];
@@ -14,6 +17,8 @@ let queue = Promise.resolve();
 export async function openViewer(store, { listId = null, index: start = 0, songId = null, versionId = null, onClose } = {}) {
   const { db, ctx } = store;
   let entries = [], index = start, version, note, mode = 'view', color = COLORS[0][0], zoom = 1, height = 1, live = null, penSeen = false;
+  let width = 1000, boxes = [], two = false;
+  try { two = localStorage.getItem('zenesz-two-pages') === '1'; } catch { /* privát mód */ }
   const button = (textContent, onclick) => el('button', { type: 'button', className: 'tool', textContent, onclick });
 
   const title = el('strong', {});
@@ -42,25 +47,55 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
     changed: () => reload().catch(fail),
   });
 
+  const spread = button(t('2 oldal'), () => {
+    two = !two;
+    try { localStorage.setItem('zenesz-two-pages', two ? '1' : '0'); } catch { /* privát mód */ }
+    arrange();
+    fit();
+    scroller.scrollTo(0, 0);
+  });
+  spread.hidden = true;
+  const bare = (on) => { dialog.classList.toggle('bare', on); fit(); };
+  const hide = setLabel(button('', () => bare(true)), 'expand', t('Elrejtés'));
+  const reveal = setLabel(button('', () => bare(false)), 'collapse', t('Sávok'));
+  reveal.classList.add('reveal');
+
   const dialog = el('dialog', { className: 'viewer' },
     el('div', { className: 'bar' }, button(t('Bezárás'), () => dialog.close()), title, select),
-    el('div', { className: 'bar' }, button('−', () => scale(zoom / 1.2)), button('+', () => scale(zoom * 1.2)),
+    el('div', { className: 'bar' }, hide, spread, button('−', () => scale(zoom / 1.2)), button('+', () => scale(zoom * 1.2)),
       button(t('Illesztés'), () => fit()), pen, rubber, colors,
       button(t('Visszavonás'), () => { if (note?.strokes.length) { note.strokes.pop(); paint(); persist(); } }), status),
-    scroller, player.drawer, player.footer);
+    scroller, player.drawer, player.footer, reveal);
+
+  // egy vagy két oszlop (csak többoldalas PDF-nél), és a rajzréteg mérete
+  function arrange() {
+    const canvases = [...page.querySelectorAll('.pdf canvas')];
+    const both = two && canvases.length > 1;
+    spread.hidden = canvases.length < 2;
+    spread.ariaPressed = String(two);
+    sheet.classList.toggle('two', both);
+    width = both ? 2000 + GAP : 1000;
+    boxes = both ? pageBoxes(canvases.map((c) => ({ left: c.offsetLeft, top: c.offsetTop, height: c.offsetHeight }))) : [];
+    height = Math.max(page.offsetHeight, both ? 0 : 1400);
+    ink.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    ink.style.width = `${width}px`;
+    ink.style.height = `${height}px`;
+    paint();
+  }
 
   function scale(value) {
-    zoom = Math.min(3, Math.max(0.25, value));
+    zoom = Math.min(3, Math.max(0.1, value));
     sheet.style.transform = `scale(${zoom})`;
-    sizer.style.width = `${1000 * zoom}px`;
+    sizer.style.width = `${width * zoom}px`;
     sizer.style.height = `${height * zoom}px`;
   }
-  const fit = () => scale(scroller.clientWidth / 1000);
+  const fit = () => scale(scroller.clientWidth / width);
 
   function polyline(stroke) {
+    const { dx, dy } = offsetOfStored(boxes, stroke.points[0][1]);
     const line = document.createElementNS(NS, 'polyline');
     const pressure = stroke.points.reduce((a, p) => a + p[2], 0) / stroke.points.length;
-    line.setAttribute('points', stroke.points.map(([x, y]) => `${x * 1000},${y * 1000}`).join(' '));
+    line.setAttribute('points', stroke.points.map(([x, y]) => `${(x + dx) * 1000},${(y + dy) * 1000}`).join(' '));
     line.setAttribute('stroke', stroke.color);
     line.setAttribute('stroke-width', String(2 + pressure * 5));
     return line;
@@ -78,11 +113,15 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
 
   const point = (e) => {
     const box = ink.getBoundingClientRect();
-    const unit = box.width; // x és y is a szélességhez arányított
+    const unit = box.width * 1000 / width; // x és y is a lapszélességhez arányított
     return [(e.clientX - box.left) / unit, (e.clientY - box.top) / unit, e.pointerType === 'pen' ? e.pressure : 0.5];
   };
+  // képernyőpont -> tárolt koordináta (a vonal kezdőlapja szerint)
+  const stored = ([x, y, pressure]) => [x - live.offset.dx, y - live.offset.dy, pressure];
   const erase = (e) => {
-    const [x, y] = point(e);
+    const [sx, sy] = point(e);
+    const { dx, dy } = offsetOfShown(boxes, sx, sy);
+    const x = sx - dx, y = sy - dy;
     const rest = eraseAt(note.strokes, x, y);
     if (rest.length !== note.strokes.length) { note.strokes = rest; paint(); live.changed = true; }
   };
@@ -93,14 +132,16 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
     ink.setPointerCapture(e.pointerId);
     live = { id: e.pointerId, changed: false };
     if (mode === 'erase') { erase(e); return; }
-    live.stroke = { color, points: [point(e)] };
+    const first = point(e);
+    live.offset = offsetOfShown(boxes, first[0], first[1]);
+    live.stroke = { color, points: [stored(first)] };
     live.node = polyline(live.stroke);
     ink.append(live.node);
   });
   ink.addEventListener('pointermove', (e) => {
     if (live?.id !== e.pointerId) return;
     if (!live.stroke) { erase(e); return; }
-    live.stroke.points.push(point(e));
+    live.stroke.points.push(stored(point(e)));
     const node = polyline(live.stroke);
     live.node.replaceWith(node);
     live.node = node;
@@ -124,7 +165,7 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
       version = note = null;
       select.hidden = true;
       page.replaceChildren();
-      paint();
+      arrange();
       return;
     }
     title.textContent = entry.title;
@@ -157,12 +198,9 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
       if (note.strokes.length && note.contentHash !== hash) status.textContent = t('A kotta változott: a jegyzetek elcsúszhattak.');
       else note.contentHash = hash;
     }
-    height = Math.max(page.offsetHeight, 1400);
-    ink.setAttribute('viewBox', `0 0 1000 ${height}`);
-    ink.style.height = `${height}px`;
-    paint();
+    arrange();
     scroller.scrollTo(0, 0);
-    scale(zoom);
+    fit();
   }
   const fail = () => { status.textContent = t('A betöltés nem sikerült.'); };
   function go(next) {
@@ -211,11 +249,14 @@ export async function openViewer(store, { listId = null, index: start = 0, songI
     else step(by);
   });
 
+  onSwipe(scroller, () => mode === 'view' && (window.visualViewport?.scale ?? 1) <= 1.01, step);
+  addEventListener('resize', fit);
   const close = () => dialog.close();
   addEventListener('hashchange', close);
   dialog.addEventListener('close', () => {
     player.destroy();
     removeEventListener('hashchange', close);
+    removeEventListener('resize', fit);
     dialog.remove();
     onClose?.(index);
   });

@@ -139,3 +139,9 @@ summary { min-height: var(--touch); display: flex; align-items: center; cursor: 
 #update { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom)); margin: 0; white-space: nowrap; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
 #update:active { transform: translateX(-50%) scale(.97); }
 @media (min-width: 840px) { #update { bottom: 24px; } }
+.sheet-box.two, .sheet-box.two .page { width: 2012px; }
+.sheet-box.two .pdf { display: grid; grid-template-columns: 1000px 1000px; column-gap: 12px; align-items: start; }
+.scroller { overscroll-behavior: contain; }
+.tool.reveal { display: none; position: absolute; z-index: 2; top: calc(8px + env(safe-area-inset-top)); right: 8px; background: var(--surface); opacity: .75; }
+.viewer.bare .bar, .viewer.bare .drawer { display: none; }
+.viewer.bare .tool.reveal { display: inline-flex; }
