@@ -230,4 +230,5 @@ Frissítés keresése|Check for updates|Nach Updates suchen|Rechercher une mise 
 Ez a legújabb verzió.|This is the latest version.|Das ist die neueste Version.|Vous avez la dernière version.|To najnowsza wersja.|Questa è l’ultima versione.|Toto je najnovšia verzia.|Esta es la última versión.
 Nem sikerült ellenőrizni (nincs internet?).|Could not check (offline?).|Prüfung fehlgeschlagen (offline?).|Vérification impossible (hors ligne ?).|Nie można sprawdzić (brak internetu?).|Controllo non riuscito (offline?).|Nepodarilo sa overiť (bez internetu?).|No se pudo comprobar (¿sin conexión?).
 Verzió: {v}|Version: {v}|Version: {v}|Version : {v}|Wersja: {v}|Versione: {v}|Verzia: {v}|Versión: {v}
+Mentés szövegfájlként|Save as text file|Als Textdatei speichern|Enregistrer en fichier texte|Zapisz jako plik tekstowy|Salva come testo|Uložiť ako text|Guardar como texto
 `;

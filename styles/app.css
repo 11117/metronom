@@ -192,3 +192,5 @@ body:has(.dock:not([hidden])) #update { bottom: calc(166px + env(safe-area-inset
 .brand img { border-radius: 10px; }
 .qr { display: block; width: 100%; max-width: 340px; margin: 0 auto 12px; background: #fff; fill: #000; border-radius: 8px; shape-rendering: crispEdges; }
 .warn { font-weight: 650; color: var(--brass); }
+.legal h2 { margin: 18px 0 6px; font-size: 1.05rem; } .legal h2:first-child { margin-top: 0; }
+.legal p { max-width: none; overflow-wrap: anywhere; }

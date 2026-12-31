@@ -1,3 +1,4 @@
+import { legalLinks, legalPage } from '../features/legal/view.js';
 import { APP_VERSION } from '../version.js';
 import { checkForUpdate } from './update.js';
 import { withIcon } from './icons.js';
@@ -26,6 +27,7 @@ export const routes = [
   { id: 'metronome', label: t('Metronóm'), view: createMetronomeView },
   { id: 'charts', label: t('Kották'), view: createChartsView },
   { id: 'settings', label: t('Beállítás'), view: (app, param) => {
+    if (param === 'privacy' || param === 'terms') return [legalPage(param)];
     const status = el('p', { role: 'status', textContent: app.dbError ?? '' });
     const button = (text, onclick) => withIcon(el('button', { type: 'button', className: 'btn', textContent: text, onclick }));
     const select = el('select', { id: 'language-select', onchange: () => setLanguage(select.value) },
@@ -44,6 +46,7 @@ export const routes = [
         button(t('Adatok tartós tárolása'), async () => { status.textContent = await app.persist(); }),
         status),
       createBackupPanel(app),
+      legalLinks(),
       versionPanel(button),
     ];
   } },

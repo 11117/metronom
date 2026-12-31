@@ -1,5 +1,5 @@
 // Minden kiadásnál növeld a VERSION értékét, és vedd fel az új fájlokat.
-const VERSION = 'v23';
+const VERSION = 'v25';
 const PREFIX = `zenesz:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -15,6 +15,7 @@ const FILES = [
   './src/features/viewer/viewer.js', './src/features/viewer/strokes.js',
   './src/core/adapters.js', './src/import/adapters.js', './src/import/control.js',
   './src/features/setlist/library.js', './src/features/setlist/search.js', './src/features/setlist/picker.js',
+  './src/features/legal/operator.js', './src/features/legal/text.js', './src/features/legal/view.js',
   './src/features/share/codec.js', './src/features/share/data.js', './src/features/share/bytes.js', './src/features/share/dialog.js',
   './src/features/select/select.js', './src/ui/modal.js', './src/version.js', './vendor/qrcode/qrcode.js',
   './src/features/charts/tempo.js', './src/features/viewer/player.js', './src/features/viewer/layout.js', './src/features/viewer/swipe.js', './src/features/viewer/pinch.js',
